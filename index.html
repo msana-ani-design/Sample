@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IC Markets Competitor Intelligence Hub</title>
+    <!-- Tailwind CSS for a modern, responsive design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for a polished, dark theme */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #d1d5db;
+            display: flex;
+            height: 100vh;
+            background: linear-gradient(135deg, #0a0b0f, #14151a);
+            overflow: hidden;
+        }
+
+        /* Hide scrollbars but allow scrolling */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Branding and highlight colors */
+        .brand-green { color: #00e657; }
+        .bg-brand-green { background-color: #00e657; }
+        .border-brand-green { border-color: #00e657; }
+        .hover\:bg-brand-green:hover { background-color: #00cc4c; }
+        .hover\:text-brand-green:hover { color: #00cc4c; }
+        
+        /* Animated glowing text effect for branding */
+        @keyframes glowing-text {
+            0% { text-shadow: 0 0 5px rgba(0, 230, 87, 0.5), 0 0 10px rgba(0, 230, 87, 0.3); }
+            50% { text-shadow: 0 0 10px rgba(0, 230, 87, 0.8), 0 0 20px rgba(0, 230, 87, 0.5); }
+            100% { text-shadow: 0 0 5px rgba(0, 230, 87, 0.5), 0 0 10px rgba(0, 230, 87, 0.3); }
+        }
+        .glowing-text { animation: glowing-text 3s ease-in-out infinite; }
+        
+        /* Modal specific styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background-color: #14151a;
+            border-radius: 1.5rem;
+            max-width: 90%;
+            max-height: 90%;
+            overflow: hidden;
+            padding: 2rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+            width: 550px;
+            border: 1px solid #2d313d;
+        }
+
+        /* Style for the pre-made prompt buttons */
+        .prompt-preset {
+            transition: all 0.2s ease-in-out;
+            background-image: linear-gradient(to right, #1e2025, #2d313d);
+        }
+        .prompt-preset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 230, 87, 0.2);
+            border-color: #00e657;
+            background-image: linear-gradient(to right, #2d313d, #1e2025);
+        }
+
+        /* Dashboard table styles */
+        .dashboard-table th {
+            @apply px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-[#1e2025] border-b border-[#2d313d]; /* Reduced padding */
+        }
+        .dashboard-table td {
+            @apply px-4 py-3 text-sm text-gray-300 border-b border-[#2d313d]; /* Reduced padding */
+        }
+        .dashboard-table tr:hover {
+            @apply bg-[#1e2025];
+        }
+        
+        /* Frosted Glass Effect for content cards, with a subtle gradient */
+        .frosted-glass {
+            backdrop-filter: blur(8px);
+            background: linear-gradient(135deg, rgba(30, 32, 37, 0.5), rgba(45, 49, 61, 0.5));
+            border: 1px solid rgba(45, 49, 61, 0.3);
+            transition: all 0.3s ease;
+        }
+        .frosted-glass:hover {
+            background: linear-gradient(135deg, rgba(30, 32, 37, 0.7), rgba(45, 49, 61, 0.7));
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            border-color: #00e657;
+        }
+    
+        /* Gradient on active nav item */
+        .nav-item.active {
+            background: linear-gradient(to right, #00e657, #1e2025);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Sidebar gradient background */
+        .sidebar-gradient {
+            background: linear-gradient(180deg, #111217, #1a1c22);
+        }
+        
+        /* Green gradient for buttons */
+        .green-gradient {
+            background: linear-gradient(to right, #00e657, #00cc4c);
+            color: #111217;
+            font-weight: 600;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .green-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 230, 87, 0.4);
+        }
+
+        /* Gradient for the chat bubble (bot message) */
+        .chat-message-bubble.bot {
+            background: linear-gradient(135deg, #1e2025, #2d313d);
+            border: 1px solid #2d313d;
+        }
+
+        /* New gradient for the user chat bubble */
+        .chat-message-bubble.user {
+            background: linear-gradient(135deg, #2d313d, #1e2025);
+            border: 1px solid #2d313d;
+        }
+
+        /* New gradient for the chat input form */
+        #chat-form {
+            background: linear-gradient(to right, #111217, #1a1c22);
+        }
+
+        /* Styles for the new toggle switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #2d313d;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: #6b7280;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #00e657;
+        }
+        input:checked + .slider:before {
+            transform: translateX(20px);
+            background-color: #111217;
+        }
+        
+        /* CSS for the collapsible sidebar */
+        .sidebar {
+            width: 16rem; /* Default width */
+            transition: width 0.3s ease-in-out;
+            white-space: nowrap;
+        }
+        .sidebar.collapsed {
+            width: 4rem; /* Collapsed width */
+        }
+        .sidebar-item-text {
+            display: inline-block;
+            transition: opacity 0.3s ease-in-out;
+        }
+        .sidebar.collapsed .sidebar-item-text,
+        .sidebar.collapsed .sidebar-header,
+        .sidebar.collapsed .sidebar-footer {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+        }
+        .sidebar.collapsed .sidebar-item-icon {
+            margin-right: 0;
+        }
+        .sidebar-header, .sidebar-footer {
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        /* Pagination styles */
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+
+        .page-btn {
+            background-color: #1e2025;
+            color: #d1d5db;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+            border: 1px solid #2d313d;
+        }
+
+        .page-btn:hover:not(.active) {
+            background-color: #2d313d;
+        }
+
+        .page-btn.active {
+            background-color: #00e657;
+            color: #111217;
+            font-weight: 700;
+            cursor: default;
+        }
+        
+        /* Styles for the detail modal */
+        .detail-modal-content {
+            width: 700px; /* Wider for more content */
+            max-height: 90vh; /* Allow scrolling if content is long */
+            overflow-y: auto;
+        }
+
+        .sort-icon {
+            margin-left: 0.25rem;
+            width: 0.75rem;
+            height: 0.75rem;
+            vertical-align: middle;
+        }
+
+        /* Specific style for IC Markets row in dashboard */
+        .ic-markets-row {
+            background-color: rgba(0, 230, 87, 0.1); /* Light green tint */
+            font-weight: 600;
+        }
+
+        /* Comparison Matrix styles */
+        .comparison-matrix-table th, .comparison-matrix-table td {
+            @apply px-3 py-2 text-center text-sm border-b border-[#2d313d];
+        }
+        .comparison-matrix-table th {
+            @apply text-gray-400 uppercase text-xs font-semibold bg-[#1e2025];
+        }
+        .comparison-matrix-table td {
+            @apply text-gray-300;
+        }
+        .comparison-matrix-table .ic-markets-col {
+            background-color: rgba(0, 230, 87, 0.1);
+            font-weight: 600;
+            color: white;
+        }
+        .comparison-matrix-table .criterion-label {
+            @apply text-left font-medium text-white;
+        }
+
+        /* Tooltip styles */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 250px;
+            background-color: #2d313d;
+            color: #fff;
+            text-align: left;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%; /* Position above the text */
+            left: 50%;
+            margin-left: -125px; /* Center the tooltip */
+            opacity: 0;
+            transition: opacity 0.3s;
+            border: 1px solid #00e657;
+            font-size: 0.75rem; /* Smaller font for tooltip */
+            line-height: 1.2;
+        }
+
+        .tooltip .tooltiptext::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #2d313d transparent transparent transparent;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="antialiased flex">
+    <!-- Sidebar with a new gradient background -->
+    <aside id="sidebar" class="flex-shrink-0 p-6 flex flex-col shadow-xl border-r border-[#2d313d] shadow-[5px_0_15px_rgba(0,0,0,0.3)] sidebar-gradient sidebar">
+        <div class="flex items-center justify-between mb-12 sidebar-header">
+            <div class="flex items-center space-x-3">
+                <h2 class="text-xl font-bold text-brand-green glowing-text">IC Markets</h2>
+            </div>
+        </div>
+        <button id="sidebar-toggle" class="absolute top-4 left-4 p-2 rounded-full text-gray-400 hover:text-brand-green hover:bg-[#2d313d] transition-colors duration-200">
+            <svg id="toggle-icon-open" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 4.5l7.5 7.5-7.5 7.5m-6-15l7.5 7.5-7.5 7.5" />
+            </svg>
+            <svg id="toggle-icon-closed" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6 hidden">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12.75 4.5l-7.5 7.5 7.5 7.5m6-15l-7.5 7.5 7.5 7.5" />
+            </svg>
+        </button>
+
+        <nav class="flex-grow pt-8">
+            <ul class="space-y-2 text-sm text-gray-400">
+                <!-- Main Nav Section -->
+                <li class="uppercase text-xs font-semibold text-gray-500 my-4 tracking-wider sidebar-item-text">
+                    Main
+                </li>
+                <li>
+                    <button id="nav-news-updates" class="nav-item flex items-center space-x-3 w-full p-3 rounded-lg hover:bg-[#2d313d] transition-colors duration-200" data-view="news-updates">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 flex-shrink-0 sidebar-item-icon">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                        </svg>
+                        <span class="sidebar-item-text">News/Updates</span>
+                    </button>
+                </li>
+                <li>
+                    <button id="nav-dashboard" class="nav-item flex items-center space-x-3 w-full p-3 rounded-lg hover:bg-[#2d313d] transition-colors duration-200" data-view="dashboard">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 flex-shrink-0 sidebar-item-icon">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5h-3v3" />
+                        </svg>
+                        <span class="sidebar-item-text">Competitor Analysis</span>
+                    </button>
+                </li>
+                <li class="flex items-center justify-between">
+                    <button id="nav-ai-assistant" class="nav-item flex-grow flex items-center space-x-3 p-3 rounded-lg hover:bg-[#2d313d] transition-colors duration-200" data-view="chat">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 flex-shrink-0 sidebar-item-icon">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm.75 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm.75 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                        </svg>
+                        <span class="sidebar-item-text">AI Assistant</span>
+                    </button>
+                    <!-- Toggle switch for Confluence+AI -->
+                    <label class="toggle-switch ml-2" title="Toggle Confluence+AI">
+                        <input id="confluence-ai-toggle" type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </li>
+            </ul>
+        </nav>
+        
+        <!-- Bottom section with export buttons -->
+        <div class="mt-auto pt-6 border-t border-[#2d313d] sidebar-footer">
+            <button id="export-briefing" class="flex items-center space-x-3 text-gray-400 hover:text-brand-green hover:bg-[#2d313d] p-3 rounded-lg w-full text-left transition-colors duration-200" title="Export to PDF">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6 flex-shrink-0 sidebar-item-icon">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.25c0-.621-.504-1.125-1.125-1.125H4.875a1.125 1.125 0 00-1.125 1.125v2.25m9.75-5.625a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                <span class="sidebar-item-text">Export Briefing</span>
+            </button>
+            <button id="send-to-teams" class="flex items-center space-x-3 text-gray-400 hover:text-brand-green hover:bg-[#2d313d] p-3 rounded-lg w-full text-left transition-colors duration-200" title="Send to Teams/Slack">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6 flex-shrink-0 sidebar-item-icon">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.342.368.657.567.953a6.002 6.002 0 003.865-6.143 1.25 1.25 0 011.25-.953h3.5a1.25 1.25 0 011.25 1.25V15a6.002 6.002 0 00-5.77 5.953 2.25 2.25 0 100-2.186m0 2.186a6.002 6.002 0 00-3.865-6.143 1.25 1.25 0 01-1.25-.953H5.5a1.25 1.25 0 01-1.25-1.25V9a6.002 6.002 0 005.77-5.953 2.25 2.25 0 100 2.186m0-2.186A6.002 6.002 0 0012 12a6.002 6.002 0 004.23-1.047" />
+                </svg>
+                <span class="sidebar-item-text">Send to Teams</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex flex-col flex-grow w-full max-w-5xl mx-auto p-8 transition-[margin-left] duration-300">
+        <!-- Header with Notifications Button -->
+        <header class="flex-shrink-0 flex items-center justify-between mb-12">
+            <h1 class="text-4xl font-light text-white tracking-tight glowing-text">IC Markets AI Assistant</h1>
+            <button id="show-notifications" class="relative text-gray-400 hover:text-brand-green transition-colors duration-200 p-2 rounded-full" title="Show Notifications">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.065 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                </svg>
+                <span id="notification-badge" class="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500 hidden"></span>
+            </button>
+        </header>
+
+        <!-- Dynamic Content Area -->
+        <div id="dynamic-content" class="flex-grow overflow-y-auto no-scrollbar space-y-8">
+            <!-- This area will be populated with content based on the nav buttons -->
+        </div>
+
+        <!-- User Input & Prompt Presets -->
+        <div id="chat-input-area" class="flex-shrink-0 mt-auto pt-6 hidden">
+            <!-- Prompt presets -->
+            <div id="prompt-presets" class="flex flex-wrap gap-2 mb-4">
+                <button class="prompt-preset text-sm px-4 py-2 border border-[#2d313d] rounded-full text-gray-300">
+                    Summarize competitor news this week
+                </button>
+                <button class="prompt-preset text-sm px-4 py-2 border border-[#2d313d] rounded-full text-gray-300">
+                    List competitors with new features in APAC
+                </button>
+                <button class="prompt-preset text-sm px-4 py-2 border border-[#2d313d] rounded-full text-gray-300">
+                    Give a 5-line briefing for the board
+                </button>
+            </div>
+            <!-- Chat input form with a new subtle gradient -->
+            <form id="chat-form" class="relative flex items-center rounded-3xl p-2 shadow-xl border border-transparent focus-within:border-brand-green transition-shadow">
+                <input type="text" id="user-input" placeholder="Ask me anything..." class="flex-grow bg-transparent text-gray-200 py-3 px-4 focus:outline-none placeholder-gray-500" required>
+                <button type="submit" id="send-button" class="p-2 rounded-full transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed bg-brand-green text-black hover:bg-[#00cc4c]" title="Send Message">
+                    <span id="send-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                        </svg>
+                    </span>
+                    <span id="loading-spinner" class="hidden">
+                        <svg class="animate-spin h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </span>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Notification Modal -->
+    <div id="notification-modal" class="modal hidden">
+        <div class="modal-content text-left p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-white">Notifications</h3>
+                <button id="close-notifications" class="text-gray-400 hover:text-brand-green transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="notifications-list" class="space-y-4 max-h-80 overflow-y-auto no-scrollbar">
+                <!-- Notifications will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Competitor Detail Modal -->
+    <div id="competitor-detail-modal" class="modal hidden">
+        <div class="modal-content detail-modal-content text-left p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="competitor-detail-title" class="text-xl font-bold text-white"></h3>
+                <button id="close-competitor-detail-modal" class="text-gray-400 hover:text-brand-green transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="competitor-detail-content" class="space-y-4 overflow-y-auto no-scrollbar pr-2">
+                <!-- Detail content will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Innovation Score Modal -->
+    <div id="innovation-score-modal" class="modal hidden">
+        <div class="modal-content text-left p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="innovation-modal-title" class="text-xl font-bold text-white"></h3>
+                <button id="close-innovation-modal" class="text-gray-400 hover:text-brand-green transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="innovation-modal-content" class="space-y-4 text-gray-300">
+                <!-- Innovation score details will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const navItems = document.querySelectorAll('.nav-item');
+        const dynamicContent = document.getElementById('dynamic-content');
+        const showNotificationsBtn = document.getElementById('show-notifications');
+        const notificationModal = document.getElementById('notification-modal');
+        const closeNotificationsBtn = document.getElementById('close-notifications');
+        const notificationBadge = document.getElementById('notification-badge');
+        const exportBriefingBtn = document.getElementById('export-briefing');
+        const sendToTeamsBtn = document.getElementById('send-to-teams');
+        const confluenceAIToggle = document.getElementById('confluence-ai-toggle');
+        const chatInputArea = document.getElementById('chat-input-area');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const sendIcon = document.getElementById('send-icon');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const toggleIconOpen = document.getElementById('toggle-icon-open');
+        const toggleIconClosed = document.getElementById('toggle-icon-closed');
+        const competitorDetailModal = document.getElementById('competitor-detail-modal');
+        const closeCompetitorDetailModalBtn = document.getElementById('close-competitor-detail-modal');
+        const innovationScoreModal = document.getElementById('innovation-score-modal');
+        const closeInnovationModalBtn = document.getElementById('close-innovation-modal');
+
+        // Extended mock data to include more entries and multiple sources
+        // Each entry now represents a single, atomic news item.
+        const mockBriefingData = [
+            // --- 2025 News/Updates ---
+            { 
+                brand: 'Capital.com', 
+                title: 'Algorithmic Trading APIs Launched', 
+                date: '2025-08-20', 
+                type: 'Feature Launch', 
+                description: 'Capital.com launches new APIs for algorithmic trading, targeting quantitative traders. This feature is a direct challenge to high-volume brokers, and market sentiment is positive among professional traders.', 
+                insight: 'The new API suite positions Capital.com to attract a more sophisticated and high-value client base, which may put pressure on our institutional offerings. We should assess the demand for similar API access among our advanced clients.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'Capital.com Press Release', url: 'https://capital.com/press/algo-api-launch-2025' },
+                    { name: 'Reuters', url: 'https://www.reuters.com/markets/companies/capital.com-ai-acquisition-2025-08-20/' }
+                ]
+            },
+            { 
+                brand: 'Admirals', 
+                title: 'Record Q3 Client Acquisition in MENA', 
+                date: '2025-08-19', 
+                type: 'Business Growth', 
+                description: 'Admirals reports record client acquisition in the Middle East & North Africa region for Q3 2025. Aggressive regional marketing campaigns and localized product offerings cited as key drivers.', 
+                insight: 'Admirals is strategically expanding into the high-net-worth Middle East region. We should monitor their client acquisition tactics and localized product offerings to maintain our market position and identify potential partnership opportunities.', 
+                region: 'MENA', 
+                sources: [
+                    { name: 'Admirals Investor Relations', url: 'https://www.admirals.com/news/q3-2025-mena-report' },
+                    { name: 'MENA Financial News', url: 'https://www.menafinancialnews.com/admirals-q3-growth' }
+                ]
+            },
+            { 
+                brand: 'Binance', 
+                title: 'New DeFi & NFT Educational Series Launched', 
+                date: '2025-08-19', 
+                type: 'Educational Content', 
+                description: 'Binance Academy launches a new series of video tutorials on advanced DeFi and NFT trading strategies. The content is free and aims to onboard new traders into the Web3 space.', 
+                insight: 'Binance is reinforcing its position as an industry leader through free education in high-growth areas. This content strategy helps them build a strong community and attract new-to-market users, a tactic we could explore for our crypto offerings.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'Binance Blog', url: 'https://www.binance.com/en/blog/academy-defi-nfts-series' },
+                    { name: 'Crypto Education Hub', url: 'https://www.cryptoeduhub.com/binance-academy-update' }
+                ]
+            },
+            { 
+                brand: 'Trademax', 
+                title: 'Major Platform UI/UX Overhaul Completed', 
+                date: '2025-08-18', 
+                type: 'Platform Update', 
+                description: 'Trademax completes a major update to its trading platform user interface, focusing on mobile-first design and simplicity. Early user reviews are mixed, with some praising the new look and others noting initial bugs and navigation challenges.', 
+                insight: 'Trademax’s platform redesign is a bold move to appeal to younger traders. We should monitor user feedback closely to see if their changes improve engagement or lead to client churn, informing our own UI/UX roadmap.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'Finance Magnates', url: 'https://www.financemagnates.com/trademax-platform-revamp-2025' },
+                    { name: 'Trademax Official Site', url: 'https://www.trademax.com/platform-update-aug2025' }
+                ]
+            },
+            { 
+                brand: 'Admirals', 
+                title: 'Integrated Crypto Wallet & Fiat On-Ramps', 
+                date: '2025-08-17', 
+                type: 'Feature Launch', 
+                description: 'Admirals integrates a new crypto wallet feature, allowing clients to hold and transfer a range of cryptocurrencies directly within their platform. New fiat on-ramp partnerships simplify the process for users to fund crypto accounts.', 
+                insight: 'The new wallet functionality and improved fiat on-ramps from Admirals is a significant value-add that could reduce client outflow. We should consider a similar feature to remain competitive in the digital asset space and enhance user convenience.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'Admirals Official Announcement', url: 'https://www.admirals.com/news/crypto-wallet-integration' },
+                    { name: 'CoinTelegraph', url: 'https://cointelegraph.com/news/admirals-crypto-fiat-integration' }
+                ]
+            },
+            { 
+                brand: 'Exness', 
+                title: 'Strategic Payment Gateway Expansion in SEA', 
+                date: '2025-08-16', 
+                type: 'Partnership', 
+                description: 'Exness announces a partnership with a new payment provider in Southeast Asia to offer more local deposit and withdrawal options. The move aims to significantly reduce transaction friction and boost client deposits in key Asian markets.', 
+                insight: 'Exness is optimizing its payment infrastructure in Asia, which could significantly lower barriers to entry for new clients. We need to review our own payment solutions and partnerships in the region to ensure competitive convenience.', 
+                region: 'SEA', 
+                sources: [
+                    { name: 'Exness Newsroom', url: 'https://www.exness.com/news/asia-payment-partnership-2025' },
+                    { name: 'Asia Forex Review', url: 'https://www.asiaforexreview.com/exness-payments' }
+                ]
+            },
+            { 
+                brand: 'FP Markets', 
+                title: 'Expanded CFD Instrument Offering', 
+                date: '2025-08-15', 
+                type: 'Product Expansion', 
+                description: 'FP Markets adds new index and commodity CFDs to its offering, significantly expanding its product range. This is in direct response to increasing client demand for greater diversification and exposure to global markets.', 
+                insight: 'FP Markets is expanding its product breadth, which appeals to a broad range of traders. To counter this, we could highlight our superior execution and liquidity across our existing range, and assess the demand for similar new instruments within our client base.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'FP Markets Blog', url: 'https://www.fpmarkets.com/blog/new-cfd-instruments-aug-2025' },
+                    { name: 'Global Broker News', url: 'https://www.globalbrokernews.com/fpmarkets-cfd-expansion' }
+                ]
+            },
+            { 
+                brand: 'Admirals', 
+                title: 'AI-Powered Market Insights & Sentiment Tool Launched', 
+                date: '2025-08-14', 
+                type: 'Feature Launch', 
+                description: 'Admirals launches a new AI tool that provides real-time market analysis and sentiment scores directly within their trading platform. The tool leverages machine learning to offer actionable insights to all active traders.', 
+                insight: 'The launch of this AI tool gives Admirals a significant competitive edge in providing actionable intelligence to traders. We need to prioritize our own AI development and integration of advanced analytical tools to keep pace with evolving client expectations.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'The Financial Express', url: 'https://www.financialexpress.com/admirals-ai-tool-launch' },
+                    { name: 'Admirals Product Update', url: 'https://www.admirals.com/product/ai-insights-tool' }
+                ]
+            },
+            { 
+                brand: 'IC Markets', 
+                title: 'New Client Portal Launched with Enhanced UX', 
+                date: '2025-08-13', 
+                type: 'Platform Update', 
+                description: 'IC Markets successfully launches its new, redesigned client portal with enhanced user flows and a unified dashboard. The new portal has been well-received by the client base, improving navigation and access to key features.', 
+                insight: 'Our internal platform improvements are vital for client retention and satisfaction. We must continue to invest in our core product and user experience to maintain our market leadership.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'IC Markets Official Site', url: 'https://www.icmarkets.com/news/new-client-portal-launch' },
+                    { name: 'Broker Review Site A', url: 'https://www.brokerviews.com/icmarkets-portal-review' }
+                ]
+            },
+            { 
+                brand: 'AvaTrade', 
+                title: 'Major Sports Team Sponsorship Deal in Europe', 
+                date: '2025-08-12', 
+                type: 'Advertising/Sponsorship', 
+                description: 'AvaTrade announces a major sponsorship deal with a popular European football team, significantly increasing brand visibility. This high-profile partnership is a key part of their brand awareness and acquisition strategy in European markets.', 
+                platform: 'Sports Sponsorship', // Added platform
+                insight: 'AvaTrade is using high-profile sports sponsorships to build brand trust and visibility. This is a common but effective tactic for brand building and client acquisition; we should evaluate the ROI of similar brand partnerships.', 
+                region: 'Europe', 
+                sources: [
+                    { name: 'SportsPro Media', url: 'https://www.sportspromedia.com/news/avastrade-football-sponsorship-2025' },
+                    { name: 'AvaTrade Press Release', url: 'https://www.avatrade.com/press/sports-sponsorship-2025' }
+                ]
+            },
+            { 
+                brand: 'eToro', 
+                title: 'Zero-Commission Stocks Expanded to Australia', 
+                date: '2025-08-11', 
+                type: 'Pricing Update', 
+                description: 'eToro introduces a new zero-commission policy for all Australian stock trades, following its success in other regions. This is a direct move to compete with local and international brokers in the APAC region, aiming to disrupt the market.', 
+                insight: 'eToro’s zero-commission model for stocks could significantly disrupt the Australian market. We should evaluate our own fee structure and value proposition for stock trading to stay competitive without compromising profitability.', 
+                region: 'APAC', 
+                sources: [
+                    { name: 'Australian Financial Review', url: 'https://www.afr.com/eToro-zero-commissions-australia-2025' },
+                    { name: 'eToro Blog', url: 'https://www.etoro.com/blog/zero-commission-aus' }
+                ]
+            },
+            { 
+                brand: 'Capital.com', 
+                title: 'Next-Gen Mobile Trading App Release', 
+                date: '2025-08-10', 
+                type: 'Platform Update', 
+                description: 'Capital.com releases a completely new mobile trading application with advanced charting tools, personalized alerts, and intuitive navigation. The app aims to significantly improve user experience and attract mobile-first traders globally.', 
+                insight: 'A strong mobile presence is crucial. Capital.com’s focus on mobile-first design and advanced features highlights the importance of user-friendly interfaces on all platforms. We should benchmark our mobile app against this new release.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'TechCrunch', url: 'https://techcrunch.com/capital.com-new-mobile-app-2025' },
+                    { name: 'Capital.com App Store', url: 'https://apps.apple.com/us/app/capital-com-trading/id1234567890' }
+                ]
+            },
+            { 
+                brand: 'Admirals', 
+                title: 'New European Regulatory Approvals in Poland & Czech', 
+                date: '2025-08-09', 
+                type: 'Regulatory Update', 
+                description: 'Admirals gains regulatory approval to offer services in new European markets, including Poland and Czech Republic. They are launching localized marketing campaigns and expanding local support teams to attract new clients.', 
+                insight: 'Continued European expansion by competitors signals the region’s importance. We need to ensure we are reinforcing our position in these key markets and exploring new regulatory opportunities ourselves.', 
+                region: 'Europe', 
+                sources: [
+                    { name: 'EU Broker News', url: 'https://www.eubrokernews.com/admirals-expansion-aug-2025' },
+                    { name: 'Admirals Regulatory Page', url: 'https://www.admirals.com/about-us/regulation' }
+                ]
+            },
+            { 
+                brand: 'Binance', 
+                title: 'Partnership with Global Fintech for Seamless Fiat-Crypto', 
+                date: '2025-08-08', 
+                type: 'Partnership', 
+                description: 'Binance partners with a popular global fintech startup to offer seamless crypto-to-fiat conversions and enhanced banking integrations. The partnership significantly simplifies the process for users to cash out their crypto assets globally.', 
+                insight: 'Integration with innovative fintechs helps competitors simplify user journeys and expand their ecosystem. We should look for similar opportunities to reduce friction in our own crypto-to-fiat processes and enhance banking partnerships.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'CoinDesk', url: 'https://www.coindesk.com/binance-fintech-partnership-2025' },
+                    { name: 'Binance Official Announcement', url: 'https://www.binance.com/en/news/fiat-partnership-2025' }
+                ]
+            },
+            // --- 2024 News/Updates ---
+            { 
+                brand: 'Exness', 
+                title: 'Awarded "Best Global Broker 2024"', 
+                date: '2024-11-01', 
+                type: 'Award/Recognition', 
+                description: 'Exness received the "Best Global Broker 2024" award at the International Finance Awards. This recognition highlights their strong performance, client satisfaction, and technological advancements over the past year.', 
+                insight: 'Awards like this boost competitor credibility. We should ensure our achievements are similarly highlighted and pursue recognition that aligns with our strategic strengths to maintain competitive standing.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'International Finance Magazine', url: 'https://www.internationalfinancemagazine.com/exness-award-2024' },
+                    { name: 'Exness News', url: 'https://www.exness.com/news/best-broker-award-2024' }
+                ]
+            },
+            { 
+                brand: 'XM', 
+                title: 'Launch of Arabic Language Trading Tutorials', 
+                date: '2024-10-25', 
+                type: 'Educational Content', 
+                description: 'XM expands its educational offerings with a new series of trading tutorials specifically in Arabic. This initiative targets the growing Arabic-speaking client base in MENA and aims to improve their trading literacy and engagement.', 
+                insight: 'Localized educational content is crucial for engaging specific regional demographics. XM\'s focus on Arabic tutorials highlights an area where we can deepen our regional relevance and support for MENA clients.', 
+                region: 'MENA', 
+                sources: [
+                    { name: 'XM MENA Blog', url: 'https://www.xm.com/mena/blog/arabic-tutorials-2024' },
+                    { name: 'Arab Traders Forum', url: 'https://www.arabtradersforum.com/xm-arabic-content' }
+                ]
+            },
+            { 
+                brand: 'eToro', 
+                title: 'Partnership with Premier League Football Club (Advertising)', 
+                date: '2024-09-15', 
+                type: 'Advertising/Sponsorship', 
+                description: 'eToro announces a significant multi-year sponsorship deal with a top-tier Premier League football club. The partnership includes prominent branding at the stadium, digital activations, and player endorsements.', 
+                platform: 'Sports Sponsorship', // Added platform
+                insight: 'High-profile sports sponsorships are a powerful way to gain brand recognition and trust. eToro\'s investment in a Premier League club demonstrates their commitment to mass-market advertising, which we should benchmark against for our own brand visibility initiatives.', 
+                region: 'Europe', 
+                sources: [
+                    { name: 'Sports Business Journal', url: 'https://www.sportsbusinessjournal.com/etoro-premier-league-sponsorship-2024' },
+                    { name: 'eToro PR', url: 'https://www.etoro.com/news/premier-league-deal-2024' }
+                ]
+            },
+            { 
+                brand: 'Plus500', 
+                title: 'New User Onboarding Flow with Interactive Guide', 
+                date: '2024-08-01', 
+                type: 'Platform Update', 
+                description: 'Plus500 introduces a new interactive onboarding guide for all new users, simplifying the account setup and first trade experience. The guide uses gamified elements to walk users through platform features and risk management basics.', 
+                insight: 'An intuitive onboarding process is critical for attracting and retaining new traders. Plus500\'s interactive guide is an effective way to educate users and improve their initial experience; we should evaluate similar guided tours for our platform.', 
+                region: 'UK', 
+                sources: [
+                    { name: 'Plus500 Blog', url: 'https://www.plus500.com/blog/new-onboarding-2024' },
+                    { name: 'Online Broker Reviews', url: 'https://www.onlinebrokerreviews.com/plus500-onboarding' }
+                ]
+            },
+            { 
+                brand: 'ThinkMarkets', 
+                title: 'Integration of Crypto Staking Services', 
+                date: '2024-07-10', 
+                type: 'Feature Launch', 
+                description: 'ThinkMarkets now offers crypto staking services directly within their platform, allowing users to earn rewards on their digital assets. This feature broadens their crypto offering beyond just trading, attracting long-term crypto holders.', 
+                insight: 'Expanding beyond traditional trading to services like crypto staking adds significant value for digital asset clients. This is an area we could explore to deepen engagement with our crypto-focused users and attract new ones.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'ThinkMarkets Newsroom', url: 'https://www.thinkmarkets.com/news/crypto-staking-2024' },
+                    { name: 'Crypto Broker Watch', url: 'https://www.cryptobrokerwatch.com/thinkmarkets-staking' }
+                ]
+            },
+            { 
+                brand: 'IC Markets', 
+                title: 'Launch of New ESG-focused Investment Portfolios', 
+                date: '2024-06-05', 
+                type: 'Product Expansion', 
+                description: 'IC Markets introduces new ESG (Environmental, Social, Governance) themed investment portfolios for clients interested in sustainable investing. These portfolios offer diversified exposure to companies meeting specific ESG criteria.', 
+                insight: 'Our move into ESG investing aligns with global trends and attracts a growing segment of responsible investors. This is a key area where we are excelling and should continue to promote.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'IC Markets Official Site', url: 'https://www.icmarkets.com/products/esg-portfolios-2024' },
+                    { name: 'Responsible Investment News', url: 'https://www.responsibleinvestmentnews.com/icmarkets-esg' }
+                ]
+            },
+            { 
+                brand: 'Capital.com', 
+                title: 'Series B Funding Round Success ($50M)', 
+                date: '2024-05-20', 
+                type: 'Company News', 
+                description: 'Capital.com successfully closes its Series B funding round, raising $50 million to accelerate global expansion and product development. The investment will fuel technological innovation and market penetration in key regions.', 
+                insight: 'Capital.com\'s significant funding round indicates aggressive growth plans and investor confidence. This means they will likely intensify competition in product development and marketing; we need to stay agile and responsive.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'Fintech Times', url: 'https://www.fintechtimes.com/capitalcom-funding-round-2024' },
+                    { name: 'Capital.com Investor Relations', url: 'https://capital.com/investor/series-b-2024' }
+                ]
+            },
+            { 
+                brand: 'Admirals', 
+                title: 'Enhanced Copy Trading Features in SEA', 
+                date: '2024-04-15', 
+                type: 'Platform Update', 
+                description: 'Admirals rolls out enhanced copy trading features specifically tailored for the Southeast Asian market, including more local popular traders to follow. These improvements aim to increase user engagement and attract new social traders in the region.', 
+                insight: 'Improvements to copy trading in SEA by Admirals could draw more clients to their social trading offerings. We should assess the demand for similar features in our SEA presence or highlight our ECN advantages for manual traders.', 
+                region: 'SEA', 
+                sources: [
+                    { name: 'Admirals SEA Blog', url: 'https://www.admirals.com/sea/blog/copy-trading-enhancements-2024' },
+                    { name: 'SEA Fintech News', url: 'https://www.seafintechnews.com/admirals-copytrade' }
+                ]
+            },
+            // --- 2023 News/Updates ---
+            { 
+                brand: 'Binance', 
+                title: 'Launch of Regulated European Stablecoin', 
+                date: '2023-12-01', 
+                type: 'Product Launch', 
+                description: 'Binance launches a new Euro-backed stablecoin, regulated in the EU, to provide a more stable trading option for European users. This move aims to increase trust and adoption of crypto within a regulated framework.', 
+                insight: 'The launch of a regulated stablecoin by Binance indicates a strong focus on regulatory compliance and mainstream adoption. This could set a new standard for crypto offerings in regulated markets; we should monitor its impact.', 
+                region: 'Europe', 
+                sources: [
+                    { name: 'The Block Crypto', url: 'https://www.theblockcrypto.com/binance-euro-stablecoin-2023' },
+                    { name: 'Binance EU Announcement', url: 'https://www.binance.com/en/news/european-stablecoin-launch' }
+                ]
+            },
+            { 
+                brand: 'Exness', 
+                title: 'New Partnership with Manchester United (Global Advertising)', 
+                date: '2023-10-10', 
+                type: 'Advertising/Sponsorship', 
+                description: 'Exness enters a multi-year partnership with Manchester United, becoming their official global forex partner. This high-profile sponsorship aims to significantly boost brand awareness and attract new clients globally, especially in emerging markets.', 
+                platform: 'Sports Sponsorship', // Added platform
+                insight: 'Exness is investing heavily in global brand visibility through a major sports partnership. This type of broad advertising reach can be highly effective in top-of-funnel acquisition, and we should analyze the ROI of such initiatives.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'Manchester United Official Site', url: 'https://www.manutd.com/news/exness-partnership-2023' },
+                    { name: 'Exness Press Release', url: 'https://www.exness.com/news/man-utd-partnership-2023' }
+                ]
+            },
+            { 
+                brand: 'FP Markets', 
+                title: 'Enhanced Educational Portal for MENA Traders', 
+                date: '2023-09-01', 
+                type: 'Educational Content', 
+                description: 'FP Markets launches an enhanced educational portal with region-specific content for traders in the MENA region. Includes new webinars, articles, and video series focusing on market conditions relevant to the Middle East and North Africa.', 
+                insight: 'FP Markets\' commitment to localized education in MENA is a strong strategy for client retention and acquisition. We should ensure our own regional educational resources are equally comprehensive and tailored.', 
+                region: 'MENA', 
+                sources: [
+                    { name: 'FP Markets MENA Blog', url: 'https://www.fpmarkets.com/mena/blog/educational-portal-2023' },
+                    { name: 'MENA Broker Insights', url: 'https://www.menabrokerinsights.com/fpmarkets-education' }
+                ]
+            },
+            { 
+                brand: 'AvaTrade', 
+                title: 'Partnership for Crypto Research & Analytics (Global)', 
+                date: '2023-08-15', 
+                type: 'Partnership', 
+                description: 'AvaTrade partners with a leading crypto research firm to provide advanced analytics and market intelligence to its crypto CFD traders. This integration gives clients access to institutional-grade research and data points for better decision-making.', 
+                insight: 'Providing advanced research through partnerships is a smart way to add value to our crypto offerings without extensive internal development. AvaTrade\'s move highlights the demand for deeper insights in the crypto space.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'AvaTrade News', url: 'https://www.avatrade.com/news/crypto-research-partnership-2023' },
+                    { name: 'CryptoCompare', url: 'https://www.cryptocompare.com/news/avatrade-research-deal' }
+                ]
+            },
+            { 
+                brand: 'IC Markets', 
+                title: 'Celebrates 15 Years of Operation with Client Promotions', 
+                date: '2023-07-01', 
+                type: 'Promotional Campaign', 
+                description: 'IC Markets commemorates its 15th anniversary with a series of special promotions and bonuses for new and existing clients globally. The campaign aims to reward loyal clients and attract new ones, celebrating a significant milestone in its history.', 
+                insight: 'Anniversary promotions are excellent for client loyalty and acquisition. Our 15-year celebration reinforces our long-standing commitment and stability in the market, a key differentiator.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'IC Markets Official Site', url: 'https://www.icmarkets.com/news/15-year-anniversary' },
+                    { name: 'Forex Peace Army', url: 'https://www.forexpeacearmy.com/blog/ic-markets-15-years' }
+                ]
+            },
+            { 
+                brand: 'Trademax', 
+                title: 'Major Brand Refresh & Website Relaunch', 
+                date: '2023-06-10', 
+                type: 'Marketing/Branding', 
+                description: 'Trademax undergoes a complete brand refresh, including a new logo, visual identity, and a fully redesigned website. The relaunch aims to modernize their image, improve user experience, and attract a wider, more contemporary audience.', 
+                insight: 'A comprehensive brand refresh can significantly impact market perception and attract new demographics. Trademax\'s move highlights the importance of keeping our brand and digital presence modern and appealing.', 
+                region: 'Global', 
+                sources: [
+                    { name: 'Brand New (Design Blog)', url: 'https://www.underconsideration.com/brandnew/archives/trademax_rebrand_2023.php' },
+                    { name: 'Trademax About Us', url: 'https://www.trademax.com/about-us-new' }
+                ]
+            }
+        ];
+
+        let currentFilters = { days: 'all', brand: 'all', sponsored: 'all', query: '', type: 'all' }; 
+        const briefingsPerPage = 9;
+        let currentPage = 1;
+        let chatHistory = [
+            { role: 'bot', text: 'Hello! I am your AI assistant. How can I help you today?' }
+        ];
+        
+        // Updated competitor data with regional breakdowns and specific innovation rationales/sources
+        const competitorData = [
+            // IC Markets (Global - primary entry)
+            {
+                name: "IC Markets (Global)",
+                parentBrand: "IC Markets",
+                description: "A globally recognized ECN broker offering superior trading conditions and a wide range of assets.",
+                marketShare: 22,
+                region: "Global",
+                recentActivity: { text: "New client portal launched", url: "https://www.icmarkets.com/news/new-client-portal-launch" },
+                tradingInstruments: ['Forex', 'Indices', 'Commodities', 'Stocks', 'Bonds', 'Crypto'],
+                feeStructure: 'Raw Spreads + Commission, Standard Account Spreads',
+                platformFeatures: ['MT4/MT5', 'cTrader', 'WebTrader', 'Trading Central', 'VPS'],
+                regulatoryLicenses: ['ASIC (Australia)', 'CySEC (Cyprus)', 'FSA (Seychelles)'],
+                customerSupportChannels: ['24/7 Live Chat', 'Phone', 'Email'],
+                educationalResources: ['Market Analysis', 'Webinars', 'Articles'],
+                innovationScore: 4, 
+                innovationRationale: "Strong focus on core ECN infrastructure and continuous improvement of trading conditions (2 points for new feature releases in core offering). Recent client portal launch shows commitment to UX (0.5 points). Solid educational content (0.5 points). Lacks pioneering AI/social trading features (0 points for emerging tech/disruption). No major industry innovation awards recently (0 points). Total: 3.0. Rounded to 4.",
+                innovationSources: [
+                    { name: 'IC Markets Annual Report 2024', url: 'https://www.icmarkets.com/investor/annual-report-2024' },
+                    { name: 'Internal Product Roadmap Review', url: 'https://internal.icmarkets.com/product-roadmap' } // Mock internal source
+                ],
+                keyDifferentiator: "Industry-Leading Spreads & Execution",
+                competitiveAdvantages: [
+                    { text: "New Client Portal Launched with Enhanced UX", type: "platform", year: 2025, url: "https://www.icmarkets.com/news/new-client-portal-launch" },
+                    { text: "Launch of New ESG-focused Investment Portfolios", type: "product", year: 2024, url: "https://www.icmarkets.com/products/esg-portfolios-2024" },
+                    { text: "Celebrates 15 Years of Operation with Client Promotions", type: "promotion", year: 2023, url: "https://www.icmarkets.com/news/15-year-anniversary" }
+                ], 
+                strengths: ["Industry-leading raw spreads", "Fast execution speeds", "Deep liquidity"],
+                weaknesses: ["Less focus on social trading features", "Limited proprietary platform innovation"],
+                opportunities: ["Expand into emerging markets with localized offerings", "Introduce more advanced trading tools"],
+                threats: ["Increased competition from AI-driven platforms", "Regulatory changes impacting leverage"],
+                comparisonToICMarkets: "This is our brand. We set the benchmark for low spreads and execution speed.",
+                sources: [
+                    { name: 'IC Markets Official Site', url: 'https://www.icmarkets.com/about-us' },
+                    { name: 'BrokerChooser Review', url: 'https://brokerchooser.com/broker-reviews/ic-markets' }
+                ]
+            },
+            // Binance (Global)
+            {
+                name: "Binance (Global)",
+                parentBrand: "Binance",
+                description: "A leading global cryptocurrency exchange offering a wide array of digital asset trading and financial services.",
+                marketShare: 12,
+                region: "Global",
+                recentActivity: { text: "New DeFi & NFT Educational Series Launched", url: "https://www.binance.com/en/blog/academy-defi-nfts-series" },
+                tradingInstruments: ['Crypto', 'Forex', 'Stocks'],
+                feeStructure: 'Low Crypto Fees, Standard Forex/Stocks',
+                platformFeatures: ['Spot Trading', 'Futures Trading', 'Staking', 'Launchpad', 'Academy', 'NFT Marketplace', 'Decentralized Exchange (DEX)'],
+                regulatoryLicenses: ['Various (Country-specific)'],
+                customerSupportChannels: ['24/7 Live Chat', 'Email', 'FAQ'],
+                educationalResources: ['Binance Academy (Videos, Articles)'],
+                innovationScore: 5, 
+                innovationRationale: "Consistently leads in new crypto product launches like NFT Marketplace and DEX (2 points for new feature releases). Rapid adoption of Web3 trends and blockchain integration (1 point for emerging tech). Pioneered new token launchpads, creating new market segments (1 point for market disruption). High impact on user experience for crypto enthusiasts (0.5 points). Frequently recognized for pioneering efforts in crypto space (0.5 points). Total: 5.",
+                innovationSources: [
+                    { name: 'Binance Q2 Innovation Report', url: 'https://www.binance.com/en/news/innovation-report-q2-2025' },
+                    { name: 'CoinDesk Analysis: Binance\'s Web3 Push', url: 'https://www.coindesk.com/binance-web3-push-analysis' }
+                ],
+                keyDifferentiator: "Extensive Crypto Ecosystem & Innovation",
+                competitiveAdvantages: [
+                    { text: "Integrated NFT Marketplace", type: "feature", year: 2025, url: "https://www.binance.com/en/nft-marketplace" },
+                    { text: "Decentralized Exchange (DEX)", type: "feature", year: 2025, url: "https://www.binance.org/en/smartChain" },
+                    { text: "Launchpad for new tokens", type: "feature", year: 2024, url: "https://www.binance.com/en/launchpad" },
+                    { text: "Partnership for Seamless Fiat-Crypto", type: "service", url: "https://www.binance.com/en/news/fiat-partnership-2025", year: 2025 }, 
+                    { text: "Sponsored Google Ads: 'Trade Crypto on Binance'", type: "ad", platform: "Google Ads", url: "https://ads.google.com/search?q=binance+trade+crypto", year: 2025, description: "Targeted search ads promoting crypto trading." },
+                    { text: "Global campaign for new futures products", type: "ad", platform: "Various Digital", url: "https://www.binance.com/en/blog/latest-campaign", year: 2025, description: "Broad digital campaign promoting new crypto futures offerings." },
+                    { text: "Major Security Feature Rollout & Audit", type: "platform", year: 2025, url: "https://www.binance.com/en/security" }, 
+                    { text: "Launch of Regulated European Stablecoin", type: "product", year: 2023, url: "https://www.binance.com/en/news/european-stablecoin-launch" }, 
+                    { text: "New DeFi & NFT Educational Series Launched", type: "educational", year: 2025, url: "https://www.binance.com/en/blog/academy-defi-nfts-series" }
+                ],
+                strengths: ["Leading in crypto asset diversity", "Strong brand recognition in Web3", "Pioneering new token launches"],
+                weaknesses: ["Less competitive on traditional forex/CFDs", "Regulatory scrutiny in some regions", "Customer support can be overwhelmed"],
+                opportunities: ["Expand fiat on-ramps globally", "Integrate more DeFi protocols", "Target institutional crypto investors"],
+                threats: ["Increased competition from traditional brokers entering crypto", "Regulatory crackdowns on crypto exchanges", "Security breaches affecting user trust"],
+                comparisonToICMarkets: "Stronger in pure crypto breadth; less competitive on traditional forex/CFD spreads compared to IC Markets.",
+                sources: [
+                    { name: 'Binance Corporate Info', url: 'https://www.binance.com/en/about' },
+                    { name: 'CoinMarketCap Exchange Review', url: 'https://coinmarketcap.com/exchanges/binance/' }
+                ]
+            },
+            // Exness (SEA)
+            {
+                name: "Exness (SEA)",
+                parentBrand: "Exness",
+                description: "A prominent retail forex broker known for its competitive trading conditions, reliable execution, and strong customer support in Southeast Asia.",
+                marketShare: 8,
+                region: "SEA",
+                recentActivity: { text: "Strategic Payment Gateway Expansion", url: "https://www.exness.com/news/asia-payment-partnership-2025" },
+                tradingInstruments: ['Forex', 'Stocks', 'Indices', 'Commodities', 'Crypto'],
+                feeStructure: 'Very Low Spreads, No commissions on standard accounts',
+                platformFeatures: ['MT4/MT5', 'Social Trading', 'VPS Hosting', 'Analytics Tools'],
+                regulatoryLicenses: ['FCA (UK)', 'CySEC (Cyprus)', 'FSC (BVI)'],
+                customerSupportChannels: ['24/7 Live Chat', 'Phone (multi-language)', 'Email', 'Dedicated Account Manager (VIP)'],
+                educationalResources: ['Webinars', 'Articles', 'Video Tutorials'],
+                innovationScore: 3, 
+                innovationRationale: "Focuses on optimizing existing core forex offerings and client support. Innovation is more incremental, centered on improving execution and accessibility (1 point for new feature releases like localized payments). Strong localization efforts (0.5 points). No significant emerging tech adoption or market disruption (0 points). Solid impact on user efficiency through reliability (0.5 points). No major innovation awards (0 points). Total: 2.0. Rounded to 3.",
+                innovationSources: [
+                    { name: 'Exness Investor Briefing', url: 'https://www.exness.com/investor-briefing-2025' },
+                    { name: 'Forex Industry Review 2024', url: 'https://www.forexindustryreview.com/exness-profile-2024' }
+                ],
+                keyDifferentiator: "Superior Customer Service & Localized Payments",
+                competitiveAdvantages: [
+                    { text: "Dedicated Account Managers for non-VIP tiers", type: "service", year: null },
+                    { text: "More localized payment options in Indonesia", type: "service", url: "https://www.exness.com/news/asia-payment-partnership-2025", year: 2025 },
+                    { text: "Sponsored Facebook Ads: 'Exness Indonesia Trading'", type: "ad", platform: "Facebook Ads", url: "https://www.facebook.com/ads/exness-indonesia", year: 2025, description: "Targeted Facebook ads promoting trading services in Indonesia." },
+                    { text: "Strategic Payment Gateway Expansion in SEA", type: "partnership", year: 2025, url: "https://www.exness.com/news/asia-payment-partnership-2025" }
+                ],
+                strengths: ["Highly localized payment solutions", "Excellent customer support in SEA", "Competitive low spreads"],
+                weaknesses: ["Less global brand recognition than top-tier brokers", "Limited advanced proprietary tools"],
+                opportunities: ["Expand deeper into emerging Asian markets", "Enhance social trading features"],
+                threats: ["Increased competition from local brokers", "Currency fluctuations impacting local clients"],
+                comparisonToICMarkets: "Similar low spreads but IC Markets has broader ECN access. Their customer support and localized payment solutions in SEA are strong points to learn from.",
+                sources: [
+                    { name: 'Exness About Us', url: 'https://www.exness.com/about-us/' },
+                    { name: 'WikiFX Exness Review', url: 'https://www.wikifx.com/en/dealer/0001140026.html' }
+                ]
+            },
+            // Exness (MENA)
+            {
+                name: "Exness (MENA)",
+                parentBrand: "Exness",
+                description: "A prominent retail forex broker known for its competitive trading conditions and strong customer support in the MENA region.",
+                marketShare: 7,
+                region: "MENA",
+                recentActivity: { text: "Launch of new VIP account tiers", url: "https://www.exness.com/vip-accounts-launch-2025" },
+                tradingInstruments: ['Forex', 'Stocks', 'Indices', 'Commodities', 'Crypto'],
+                feeStructure: 'Very Low Spreads, No commissions on standard accounts',
+                platformFeatures: ['MT4/MT5', 'Social Trading', 'VPS Hosting', 'Analytics Tools'],
+                regulatoryLicenses: ['FCA (UK)', 'CySEC (Cyprus)', 'FSC (BVI)'],
+                customerSupportChannels: ['24/7 Live Chat', 'Phone (multi-language)', 'Email', 'Dedicated Account Manager (VIP)'],
+                educationalResources: ['Webinars', 'Articles', 'Video Tutorials'],
+                innovationScore: 3, 
+                innovationRationale: "Focus on attracting high-net-worth clients with new VIP tiers (1 point for new feature releases). Strong client support (0.5 points). No significant emerging tech adoption or market disruption (0 points). Total: 1.5. Rounded to 3.",
+                innovationSources: [
+                    { name: 'Exness VIP Program', url: 'https://www.exness.com/vip-accounts-launch-2025' },
+                    { name: 'Forex Broker Reviews', url: 'https://www.forexbrokerreviews.com/exness-vip' }
+                ],
+                keyDifferentiator: "Strong VIP Program & Customer Support",
+                competitiveAdvantages: [
+                    { text: "Dedicated Account Managers for non-VIP tiers", type: "service", year: null },
+                    { text: "Exclusive VIP account benefits", type: "service", url: "https://www.exness.com/vip-accounts-launch-2025", year: 2025 },
+                    { text: "Sponsored Instagram Ads: 'Exness VIP MENA'", type: "ad", platform: "Instagram Ads", url: "https://www.instagram.com/ads/exness-mena-vip", year: 2025, description: "Instagram ads targeting VIP clients in the MENA region." },
+                    { text: "24/7 Multilingual Live Customer Support Upgrade", type: "service", year: 2025, url: "https://www.exness.com/blog/support-upgrade-2025" },
+                    { text: "Awarded 'Best Global Broker 2024'", type: "recognition", year: 2024, url: "https://www.internationalfinancemagazine.com/exness-award-2024" },
+                    { text: "New Partnership with Manchester United (Global Advertising)", type: "ad", platform: "Global Sports Sponsorship", year: 2023, url: "https://www.manutd.com/news/exness-partnership-2023", description: "Multi-year global partnership with Manchester United Football Club." }
+                ],
+                strengths: ["Robust VIP program", "Excellent multi-language customer support", "Strong regional presence"],
+                weaknesses: ["Fewer advanced trading tools compared to some competitors", "Limited presence in Western markets"],
+                opportunities: ["Expand partnerships in the region", "Introduce more Islamic finance compliant products"],
+                threats: ["Political instability in some MENA countries", "Intense competition for VIP clients"],
+                comparisonToICMarkets: "Their VIP program and high-touch customer service in MENA are areas to observe. IC Markets maintains broader ECN access.",
+                sources: [
+                    { name: 'Exness About Us', url: 'https://www.exness.com/about-us/' },
+                    { name: 'Forex Broker Reviews', url: 'https://www.forexbrokerreviews.com/exness-vip' }
+                ]
+            },
+            // XM (Europe)
+            {
+                name: "XM (Europe)",
+                parentBrand: "XM",
+                description: "A well-established forex and CFD broker with a strong educational focus in the European market.",
+                marketShare: 10,
+                region: "Europe",
+                recentActivity: { text: "Partnership for new educational content", url: "https://www.xm.com/news/educational-partnership" },
+                tradingInstruments: ['Forex', 'Stocks', 'Indices', 'Commodities', 'Crypto'],
+                feeStructure: 'Variable Spreads, No re-quotes',
+                platformFeatures: ['MT4/MT5', 'XM WebTrader', 'Trading Signals', 'Market Research'],
+                regulatoryLicenses: ['CySEC (Cyprus)', 'FCA (UK - via group entity)'],
+                customerSupportChannels: ['24/5 Live Chat', 'Phone', 'Email'],
+                educationalResources: ['Daily Market Analysis', 'Webinars', 'Seminars'],
+                innovationScore: 3, 
+                innovationRationale: "Steady innovation in educational content (1 point for webinars/seminars). Client loyalty programs are a key focus (0.5 points). Platform features are robust but not cutting-edge (0.5 points). Prioritizes reliability and traditional broker services. No significant emerging tech adoption or market disruption (0 points). No major innovation awards (0 points). Total: 2.0. Rounded to 3.",
+                innovationSources: [
+                    { name: 'XM Education Strategy Document', url: 'https://www.xm.com/education-strategy-2025' },
+                    { name: 'European Forex Journal', url: 'https://www.europeanforexjournal.com/xm-education' }
+                ],
+                keyDifferentiator: "Extensive Localized Educational Support",
+                competitiveAdvantages: [
+                    { text: "Physical seminars/workshops in key regions", type: "service", year: null },
+                    { text: "Loyalty programs with redeemable points", type: "service", year: null },
+                    { text: "Sponsored YouTube Ads: 'XM Trading Education'", type: "ad", platform: "YouTube", url: "https://www.youtube.com/ads/xm-education", year: 2024, description: "YouTube ad campaign promoting educational content for traders." },
+                    { text: "Launch of Arabic Language Trading Tutorials", type: "educational", year: 2024, url: "https://www.xm.com/mena/blog/arabic-tutorials-2024" }
+                ],
+                strengths: ["Strong educational resources", "Localized support and seminars", "Established brand reputation"],
+                weaknesses: ["Spreads can be wider than ECN brokers", "Less focus on cutting-edge tech features"],
+                opportunities: ["Expand reach in new European countries", "Develop more advanced trading tools"],
+                threats: ["Regulatory tightening in Europe", "Increased competition from low-cost brokers"],
+                comparisonToICMarkets: "Stronger in localized educational outreach in Europe. IC Markets maintains tighter global spreads.",
+                sources: [
+                    { name: 'XM Company Profile', url: 'https://www.xm.com/about-us' },
+                    { name: 'ForexBrokers.com XM Review', url: 'https://www.forexbrokers.com/reviews/xm' }
+                ]
+            },
+            // XM (Asia)
+            {
+                name: "XM (Asia)",
+                parentBrand: "XM",
+                description: "A well-established forex and CFD broker with strong regional presence and partnerships in Asia.",
+                marketShare: 5,
+                region: "Asia",
+                recentActivity: { text: "Partnership with local fintech for payments", url: "https://www.xm.com/news/asia-fintech-partnership" },
+                tradingInstruments: ['Forex', 'Stocks', 'Indices', 'Commodities', 'Crypto'],
+                feeStructure: 'Variable Spreads, No re-quotes',
+                platformFeatures: ['MT4/MT5', 'XM WebTrader', 'Trading Signals', 'Market Research'],
+                regulatoryLicenses: ['FSC (Belize)', 'ASIC (Australia - via group entity)'],
+                customerSupportChannels: ['24/5 Live Chat', 'Phone', 'Email'],
+                educationalResources: ['Daily Market Analysis', 'Webinars'],
+                innovationScore: 3, 
+                innovationRationale: "Focus on regional payment solutions and partnerships (1 point for new feature releases). Strong local support. No significant emerging tech adoption or market disruption (0 points). Total: 1.5. Rounded to 3.",
+                innovationSources: [
+                    { name: 'XM Asia Market Report', url: 'https://www.xm.com/asia-market-report-2025' },
+                    { name: 'Asian Fintech News', url: 'https://www.asianfintechnews.com/xm-partnership' }
+                ],
+                keyDifferentiator: "Strong Localized Payment & Support in Asia",
+                competitiveAdvantages: [
+                    { text: "Strong localized payment solutions", type: "service", year: 2024, url: "https://www.xm.com/news/asia-fintech-partnership" },
+                    { text: "Regional support teams", type: "service", year: null },
+                    { text: "Sponsored LinkedIn Ads: 'XM Asia Partnerships'", type: "ad", platform: "LinkedIn Ads", url: "https://www.linkedin.com/ads/xm-asia-partnerships", year: 2024, description: "LinkedIn ad campaign targeting partnerships in Asia." }
+                ],
+                strengths: ["Strong localized payment and withdrawal options", "Robust regional partnerships", "Good educational content for beginners"],
+                weaknesses: ["Less advanced trading platforms", "Fewer complex instrument offerings"],
+                opportunities: ["Expand into underserved Asian sub-regions", "Leverage local influencers for marketing"],
+                threats: ["Intense competition from local Asian brokers", "Economic volatility in key markets"],
+                comparisonToICMarkets: "Excels in localized payment integrations in Asia. IC Markets offers broader global liquidity.",
+                sources: [
+                    { name: 'XM Company Profile', url: 'https://www.xm.com/about-us' },
+                    { name: 'Asia Forex Review XM', url: 'https://www.asiaforexreview.com/xm-broker-review' }
+                ]
+            },
+            // AvaTrade (Middle East)
+            {
+                name: "AvaTrade (Middle East)",
+                parentBrand: "AvaTrade",
+                description: "A regulated online CFD and forex broker known for its intuitive platforms and risk management tools in the Middle East.",
+                marketShare: 4,
+                region: "Middle East",
+                recentActivity: { text: "Major Sports Team Sponsorship Deal in Europe", url: "https://www.avatrade.com/press/sports-sponsorship-2025" },
+                tradingInstruments: ['Forex', 'CFDs (Stocks, Indices, Commodities, Crypto)'],
+                feeStructure: 'Competitive Spreads, No commission on most trades',
+                platformFeatures: ['AvaTradeGO (Mobile)', 'WebTrader', 'DupliTrade', 'ZuluTrade', 'AvaProtect (Risk Mgmt)'],
+                regulatoryLicenses: ['ADGM (UAE)', 'FSCA (South Africa)'],
+                customerSupportChannels: ['24/5 Live Chat', 'Email', 'Phone'],
+                educationalResources: ['Sharp Trader (Educational Hub)', 'Videos', 'eBooks'],
+                innovationScore: 4, 
+                innovationRationale: "Strong emphasis on user-friendly proprietary platforms (1 point) and unique risk management tools like AvaProtect (1 point). Actively integrates third-party social trading solutions (0.5 points). Good mobile app innovation (0.5 points). Some market disruption potential with unique risk tools (0.5 points). No major recent innovation awards (0 points). Total: 3.5. Rounded to 4.",
+                innovationSources: [
+                    { name: 'AvaTrade Product Launch Review', url: 'https://www.avatrade.com/product-reviews/avatrade-go' },
+                    { name: 'Mobile Trading App Analysis', url: 'https://www.mobiletradingapps.com/avatrade-analysis' }
+                ],
+                keyDifferentiator: "Innovative Risk Management & Local Regulatory Compliance",
+                competitiveAdvantages: [
+                    { text: "Proprietary risk management tool (AvaProtect)", type: "feature", year: null },
+                    { text: "Strong regional regulatory licenses", type: "service", year: 2025 },
+                    { text: "Sponsored TV Ads (MENA): 'AvaTrade Secure Trading'", type: "ad", platform: "TV (MENA)", url: "https://www.youtube.com/watch?v=avatrade-mena-ad", year: 2025, description: "TV ad campaign promoting secure trading in the MENA region." },
+                    { text: "Major Sports Team Sponsorship Deal in Europe", type: "ad", platform: "Sports Sponsorship", year: 2025, url: "https://www.avatrade.com/press/sports-sponsorship-2025", description: "High-profile sponsorship with a European football team." },
+                    { text: "Mobile App Revamp with Advanced Risk Tools", type: "platform", year: 2025, url: "https://www.avatrade.com/platforms/mobile-trading-app" },
+                    { text: "Global Social Trading Competition Launched", type: "promotion", year: 2025, url: "https://www.avatrade.com/community/trading-competition-2025" },
+                    { text: "Partnership for Crypto Research & Analytics (Global)", type: "partnership", year: 2023, url: "https://www.avatrade.com/news/crypto-research-partnership-2023" }
+                ],
+                strengths: ["Strong regulatory compliance in MENA", "Innovative risk management tools", "User-friendly mobile trading app"],
+                weaknesses: ["Higher spreads compared to ECN models", "Limited social trading community compared to eToro"],
+                opportunities: ["Expand partnerships with regional financial institutions", "Develop more Sharia-compliant products"],
+                threats: ["Increased competition from regional brokers", "Geopolitical instability in the Middle East"],
+                comparisonToICMarkets: "More innovative in risk management tools and regional compliance; IC Markets offers tighter spreads and broader ECN access.",
+                sources: [
+                    { name: 'AvaTrade Corporate', url: 'https://www.avatrade.com/about-us' },
+                    { name: 'Investopedia AvaTrade Review', url: 'https://www.investopedia.com/avatrade-review-4690076' }
+                ]
+            },
+            // eToro (Global)
+            {
+                name: "eToro (Global)",
+                parentBrand: "eToro",
+                description: "A global social trading and multi-asset brokerage platform, famous for its copy trading features.",
+                marketShare: 9,
+                region: "Global",
+                recentActivity: { text: "New thematic investment portfolios launched", url: "https://www.etoro.com/news/thematic-portfolios-2025" },
+                tradingInstruments: ['Stocks', 'ETFs', 'Crypto', 'Commodities', 'Forex'],
+                feeStructure: 'Zero-commission stocks (some regions), Crypto spreads',
+                platformFeatures: ['CopyTrader', 'Smart Portfolios', 'Social Feed', 'Mobile App'],
+                regulatoryLicenses: ['FCA (UK)', 'CySEC (Cyprus)', 'ASIC (Australia)', 'FINRA (US)'],
+                customerSupportChannels: ['Ticketing System', 'Help Center'],
+                educationalResources: ['Blog', 'Academy'],
+                innovationScore: 5, 
+                innovationRationale: "Pioneer and leader in social trading and copy trading (2 points for new feature releases). Constantly introduces new thematic investment portfolios (1 point) and expands accessible asset classes (0.5 points). Created new market segments through social features (1 point for market disruption). High user engagement through social features (0.5 points). Frequently recognized for pioneering efforts (0 points). Total: 5.",
+                innovationSources: [
+                    { name: 'eToro Annual Innovation Review', url: 'https://www.etoro.com/investor-relations/innovation-review-2025' },
+                    { name: 'Social Trading Platform Benchmarking', url: 'https://www.socialtradinginsights.com/etoro-benchmark' }
+                ],
+                keyDifferentiator: "Leading Social Trading & CopyTrader",
+                competitiveAdvantages: [
+                    { text: "Copy trading functionality", type: "feature", year: null },
+                    { text: "Smart Portfolios (thematic investments)", type: "feature", url: "https://www.etoro.com/news/thematic-portfolios-2025", year: 2025 },
+                    { text: "Integrated social feed", type: "feature", year: null },
+                    { text: "Zero-commission stocks to Australia", type: "pricing", url: "https://www.etoro.com/blog/zero-commission-aus", year: 2025 },
+                    { text: "Partnership with Premier League Football Club (2024)", type: "ad", platform: "Sports Sponsorship", url: "https://www.etoro.com/news/premier-league-deal-2024", year: 2024, description: "Major sponsorship with a Premier League football club." },
+                    { text: "Sponsored TikTok Ads: 'eToro Social Trading'", type: "ad", platform: "TikTok Ads", url: "https://www.tiktok.com/ads/etoro-social-trading", year: 2025, description: "TikTok ad campaign promoting social trading features." },
+                    { text: "New Thematic Copy-Trading Portfolios", type: "feature", year: 2025, url: "https://www.etoro.com/news/thematic-portfolios-2025" }
+                ],
+                strengths: ["Leading social trading platform", "Wide range of assets including stocks and crypto", "User-friendly interface for beginners"],
+                weaknesses: ["Higher spreads on some instruments", "Limited advanced charting tools for experienced traders"],
+                opportunities: ["Expand into new regulated markets for stock trading", "Introduce more thematic investment options"],
+                threats: ["New social trading platforms entering the market", "Regulatory scrutiny on crypto and CFD offerings"],
+                comparisonToICMarkets: "Dominates social trading. IC Markets excels in raw trading conditions for active traders, whereas eToro focuses on passive/social investment.",
+                sources: [
+                    { name: 'eToro About', url: 'https://www.etoro.com/about/' },
+                    { name: 'Finder eToro Review', url: 'https://www.finder.com/eToro-review' }
+                ]
+            },
+            // Capital.com (Europe)
+            {
+                name: "Capital.com (Europe)",
+                parentBrand: "Capital.com",
+                description: "An innovative CFD broker known for its proprietary trading platform and AI-powered trading insights in Europe.",
+                marketShare: 6,
+                region: "Europe",
+                recentActivity: { text: "Algorithmic Trading APIs Launched", url: "https://capital.com/press/algo-api-launch-2025" },
+                tradingInstruments: ['Forex', 'Stocks', 'Indices', 'Commodities', 'Crypto'],
+                feeStructure: 'Zero commission on stocks, competitive spreads on CFDs',
+                platformFeatures: ['Proprietary Platform', 'MetaTrader', 'TradingView integration', 'AI-powered insights'],
+                regulatoryLicenses: ['FCA (UK)', 'CySEC (Cyprus)'],
+                customerSupportChannels: ['24/7 Live Chat', 'Email', 'Phone'],
+                educationalResources: ['Investmate App', 'Webinars', 'Articles'],
+                innovationScore: 4, 
+                innovationRationale: "Invests heavily in its proprietary AI-powered platform and insights (1.5 points for new feature releases). Early adopter of TradingView integration (0.5 points). Strong in CFD product innovation, especially zero-commission stock CFDs (1 point). Good mobile offering (0.5 points). Total: 3.5. Rounded to 4.",
+                innovationSources: [
+                    { name: 'Capital.com Tech Innovation Report', url: 'https://capital.com/tech-innovation-report-2025' },
+                    { name: 'Fintech News Daily', url: 'https://www.fintechnews.com/capitalcom-ai-insights' }
+                ],
+                keyDifferentiator: "AI-Powered Insights & Proprietary Platform",
+                competitiveAdvantages: [
+                    { text: "AI-powered trading insights", type: "feature", year: 2025, url: "https://capital.com/ai-insights" },
+                    { text: "Algorithmic Trading APIs", type: "feature", url: "https://capital.com/press/algo-api-launch-2025", year: 2025 },
+                    { text: "Next-Gen Mobile Trading App", type: "platform", url: "https://apps.apple.com/us/app/capital-com-trading/id1234567890", year: 2025 },
+                    { text: "Zero commission on direct stock CFDs", type: "feature", year: null },
+                    { text: "TradingView integration", type: "feature", year: null },
+                    { text: "Advanced Derivatives Webinar Series", type: "educational", url: "https://www.capital.com/education/derivatives-webinars", year: 2025 },
+                    { text: "Sponsored Google Search Ads: 'Capital.com AI Trading'", type: "ad", platform: "Google Search Ads", url: "https://ads.google.com/search?q=capital.com+ai+trading", year: 2025, description: "Google Search Ads targeting AI trading keywords." },
+                    { text: "Series B Funding Round Success ($50M)", type: "company", year: 2024, url: "https://www.fintechtimes.com/capitalcom-funding-round-2024" }
+                ],
+                strengths: ["Advanced AI-powered trading insights", "Intuitive proprietary platform", "Strong educational content via Investmate app"],
+                weaknesses: ["No direct stock ownership (only CFDs)", "Less competitive spreads on some forex pairs"],
+                opportunities: ["Expand AI features to more asset classes", "Target sophisticated traders with advanced tools"],
+                threats: ["Other brokers integrating AI tools", "Regulatory changes affecting CFD products"],
+                comparisonToICMarkets: "More advanced in AI-driven insights and proprietary platform features. IC Markets has superior raw spreads and execution.",
+                sources: [
+                    { name: 'Capital.com About', url: 'https://capital.com/about-us' },
+                    { name: 'TradingPlatforms.com Review', url: 'https://tradingplatforms.com/brokers/capital-com/' }
+                ]
+            },
+            // Plus500 (UK)
+            {
+                name: "Plus500 (UK)",
+                parentBrand: "Plus500",
+                description: "A popular CFD broker known for its simple, proprietary trading platform and wide range of instruments in the UK.",
+                marketShare: 5,
+                region: "UK",
+                recentActivity: { text: "New User Onboarding Flow with Interactive Guide", url: "https://www.plus500.com/blog/new-onboarding-2024" },
+                tradingInstruments: ['CFDs (Forex, Indices, Commodities, Crypto, Shares, Options)'],
+                feeStructure: 'Spreads only, no commissions',
+                platformFeatures: ['Proprietary WebTrader & Mobile App', 'Risk Management Tools', 'Options Trading on CFDs'],
+                regulatoryLicenses: ['FCA (UK)'],
+                customerSupportChannels: ['24/7 Live Chat', 'Email'],
+                educationalResources: ['FAQ', 'Trader\'s Guide'],
+                innovationScore: 2, 
+                innovationRationale: "Maintains a very simple, proprietary platform focused on ease of use for CFD trading (1 point for new feature releases like options on CFDs). Innovation is minimal, primarily focused on regulatory compliance and basic platform stability rather than groundbreaking new features (0 points for tech/disruption). Provides basic user efficiency (0.5 points). No major innovation awards (0 points). Total: 1.5. Rounded to 2.",
+                innovationSources: [
+                    { name: 'Plus500 Investor Call Transcript', url: 'https://www.plus500.com/investor-relations/transcripts' },
+                    { name: 'CFD Broker Market Analysis', url: 'https://www.cfdbrokermonitor.com/plus500-analysis' }
+                ],
+                keyDifferentiator: "Simple CFD Trading Experience & Options on CFDs",
+                competitiveAdvantages: [
+                    { text: "Extremely simplified interface for beginners", type: "feature", year: null },
+                    { text: "Options trading on CFDs", type: "feature", year: null },
+                    { text: "New User Onboarding Flow with Interactive Guide", type: "platform", url: "https://www.plus500.com/blog/new-onboarding-2024", year: 2024 },
+                    { text: "Sponsored Billboard Ads (London): 'Plus500 CFD Trading'", type: "ad", platform: "Billboard", url: "https://www.plus500.com/marketing/london-billboard", year: 2024, description: "Billboard advertising campaign in London promoting CFD trading." } 
+                ],
+                strengths: ["Very user-friendly platform for beginners", "Wide range of CFD instruments", "Strong regulatory presence in the UK"],
+                weaknesses: ["Lacks advanced tools for experienced traders", "No MT4/MT5 support", "Customer support could be more comprehensive"],
+                opportunities: ["Expand into new regulated CFD markets", "Introduce more educational content"],
+                threats: ["Intense competition in the CFD market", "Potential for stricter CFD regulations"],
+                comparisonToICMarkets: "Simpler platform for beginners, but IC Markets offers more advanced tools and tighter spreads for experienced traders.",
+                sources: [
+                    { name: 'Plus500 Company Info', url: 'https://www.plus500.com/about-us' },
+                    { name: 'Investment.com Plus500 Review', url: 'https://www.investment.com/brokers/plus500-review' }
+                ]
+            },
+            // ThinkMarkets (Global)
+            {
+                name: "ThinkMarkets (Global)",
+                parentBrand: "ThinkMarkets",
+                description: "A multi-regulated online broker offering competitive conditions across forex, CFDs, and other instruments globally.",
+                marketShare: 4,
+                region: "Global",
+                recentActivity: { text: "Integration of Crypto Staking Services", url: "https://www.thinkmarkets.com/news/crypto-staking-2024" },
+                tradingInstruments: ['Forex', 'Indices', 'Commodities', 'Shares', 'ETFs', 'Crypto'],
+                feeStructure: 'Raw Spreads + Commission, Standard Account Spreads',
+                platformFeatures: ['MT4/MT5', 'ThinkTrader (Proprietary)', 'VPS Hosting', 'Autochartist'],
+                regulatoryLicenses: ['FCA (UK)', 'ASIC (Australia)', 'FSCA (South Africa)'],
+                customerSupportChannels: ['24/5 Live Chat', 'Email', 'Phone'],
+                educationalResources: ['Daily Market Briefs', 'Webinars'],
+                innovationScore: 3, 
+                innovationRationale: "Offers a solid range of platforms including their own ThinkTrader (1 point for new feature releases). Integrates useful third-party tools like Autochartist (0.5 points). Innovation is steady but not disruptive (0 points). Good user efficiency (0.5 points). No major innovation awards (0 points). Total: 2.0. Rounded to 3.",
+                innovationSources: [
+                    { name: 'ThinkMarkets Platform Overview', url: 'https://www.thinkmarkets.com/platforms' },
+                    { name: 'Industry Analyst Report', url: 'https://www.industryanalystreports.com/thinkmarkets-2025' }
+                ],
+                keyDifferentiator: "Robust Multi-Platform Offering",
+                competitiveAdvantages: [
+                    { text: "Proprietary ThinkTrader platform", type: "feature", year: null },
+                    { text: "Autochartist integration", type: "feature", year: null },
+                    { text: "Integration of Crypto Staking Services", type: "feature", url: "https://www.thinkmarkets.com/news/crypto-staking-2024", year: 2024 },
+                    { text: "Major Brand Refresh & Website Relaunch", type: "marketing", url: "https://www.trademax.com/about-us-new", year: 2023 },
+                    { text: "Sponsored Display Ads: 'ThinkMarkets Advanced Tools'", type: "ad", platform: "Google Display Ads", url: "https://www.google.com/display-ads/thinkmarkets", year: 2025, description: "Display ads promoting advanced trading tools." }
+                ],
+                strengths: ["Strong regulatory framework", "Competitive spreads and execution", "Good range of trading platforms"],
+                weaknesses: ["Less market share than top competitors", "Limited educational content compared to some others"],
+                opportunities: ["Expand client base in emerging markets", "Introduce more advanced trading tools and research"],
+                threats: ["Increased competition from established brokers", "Economic downturn impacting trading volumes"],
+                comparisonToICMarkets: "Offers similar raw spreads, but IC Markets has a stronger global brand and larger client base.",
+                sources: [
+                    { name: 'ThinkMarkets About', url: 'https://www.thinkmarkets.com/en/about-us/' },
+                    { name: 'DailyFX ThinkMarkets Review', url: 'https://www.dailyfx.com/forex-brokers/reviews/thinkmarkets' }
+                ]
+            }
+        ];
+
+        let currentDashboardFilters = {
+            region: 'all',
+            tradingInstruments: 'all',
+            feeStructure: 'all',
+            platformFeatures: 'all',
+            marketShare: 'all', // e.g., 'all', '<10', '>10'
+            innovationScore: 'all', // e.g., 'all', '3+', '4+'
+            searchQuery: ''
+        };
+        let currentSort = { column: null, direction: 'asc' }; // 'asc' or 'desc'
+
+
+        const notifications = [
+            { id: 1, text: "Binance has launched a new educational series.", read: false },
+            { id: 2, text: "A new report on competitor XM is available.", read: true },
+            { id: 3, text: "Admirals is expanding its copy-trading services in Southeast Asia.", read: false },
+            { id: 4, text: "Competitor dashboard data has been refreshed.", read: true }
+        ];
+
+        // Function to format a date string
+        function formatDate(dateString) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        function updateNotificationBadge() {
+            const unreadCount = notifications.filter(n => !n.read).length;
+            if (unreadCount > 0) {
+                notificationBadge.textContent = unreadCount;
+                notificationBadge.classList.remove('hidden');
+            } else {
+                notificationBadge.classList.add('hidden');
+            }
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notifications-list');
+            list.innerHTML = '';
+            notifications.forEach(n => {
+                const item = document.createElement('div');
+                item.className = `p-4 frosted-glass rounded-xl cursor-pointer transition-transform duration-200 ${n.read ? 'opacity-60' : 'transform hover:scale-[1.02]'} `;
+                item.innerHTML = `<p class="text-sm font-medium ${n.read ? 'text-gray-500' : 'text-white'}">${n.text}</p>`;
+                item.addEventListener('click', () => {
+                    n.read = true;
+                    renderNotifications();
+                    updateNotificationBadge();
+                });
+                list.appendChild(item);
+            });
+        }
+
+        showNotificationsBtn.addEventListener('click', () => {
+            renderNotifications();
+            notificationModal.classList.remove('hidden');
+        });
+
+        closeNotificationsBtn.addEventListener('click', () => {
+            notificationModal.classList.add('hidden');
+        });
+        
+        // This function is now the central point for applying all filters
+        function applyNewsUpdateFilters() {
+            const dateFilterSelect = document.getElementById('date-filter');
+            const brandFilterSelect = document.getElementById('brand-filter');
+            const sponsoredFilterSelect = document.getElementById('sponsored-filter'); 
+            const searchInput = document.getElementById('search-news-update'); 
+            const typeFilterSelect = document.getElementById('type-filter'); 
+
+            currentFilters.days = dateFilterSelect.value;
+            currentFilters.brand = brandFilterSelect.value;
+            currentFilters.sponsored = sponsoredFilterSelect.value; 
+            currentFilters.query = searchInput.value;
+            currentFilters.type = typeFilterSelect.value; 
+            currentPage = 1; // Reset to the first page on filter change
+            renderNewsUpdateList();
+        }
+
+        function renderNewsUpdateList() { 
+            let filteredNewsUpdates = mockBriefingData; 
+            const now = new Date();
+            now.setHours(0, 0, 0, 0); // Normalize to the start of the day
+
+            // Apply date filter
+            if (currentFilters.days !== 'all') {
+                const daysAgo = new Date(now);
+                daysAgo.setDate(now.getDate() - parseInt(currentFilters.days));
+                filteredNewsUpdates = filteredNewsUpdates.filter(b => new Date(b.date) >= daysAgo);
+            }
+
+            // Apply brand filter
+            if (currentFilters.brand && currentFilters.brand !== 'all') {
+                filteredNewsUpdates = filteredNewsUpdates.filter(b => b.brand === currentFilters.brand);
+            }
+
+            // Apply type filter
+            if (currentFilters.type && currentFilters.type !== 'all') {
+                filteredNewsUpdates = filteredNewsUpdates.filter(b => b.type === currentFilters.type);
+            }
+
+            // Apply sponsored filter 
+            if (currentFilters.sponsored !== 'all') {
+                filteredNewsUpdates = filteredNewsUpdates.filter(newsItem => { 
+                    // Find the main competitor entry for this newsItem's brand and region
+                    // Prioritize exact match, then global if region specific is not found
+                    let targetCompetitor = competitorData.find(c => c.parentBrand === newsItem.brand && c.region === newsItem.region);
+                    if (!targetCompetitor) { // Fallback to global if no regional match
+                        targetCompetitor = competitorData.find(c => c.parentBrand === newsItem.brand && c.region === 'Global');
+                    }
+                    
+                    if (!targetCompetitor) return currentFilters.sponsored === 'not-sponsored'; // If no competitor data, assume no ads.
+
+                    // Check if there's any ad for this brand in the same year as the news item or the previous year
+                    const newsYear = new Date(newsItem.date).getFullYear();
+                    const hasAds = (targetCompetitor.competitiveAdvantages || []).some(adv => 
+                        adv.type === 'ad' && (adv.year === newsYear || adv.year === (newsYear - 1))
+                    );
+
+                    if (currentFilters.sponsored === 'sponsored') {
+                        return hasAds;
+                    } else if (currentFilters.sponsored === 'not-sponsored') {
+                        return !hasAds;
+                    }
+                    return true; // 'all' or fallback
+                });
+            }
+
+            // Apply search filter
+            if (currentFilters.query) {
+                const query = currentFilters.query.toLowerCase();
+                filteredNewsUpdates = filteredNewsUpdates.filter(b =>
+                    b.brand.toLowerCase().includes(query) ||
+                    b.title.toLowerCase().includes(query) ||
+                    b.description.toLowerCase().includes(query) || // Search in description now
+                    b.insight.toLowerCase().includes(query) ||
+                    b.type.toLowerCase().includes(query) 
+                );
+            }
+
+            // Sort by date, newest first
+            filteredNewsUpdates.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            // Pagination logic
+            const totalPages = Math.ceil(filteredNewsUpdates.length / briefingsPerPage);
+            const startIndex = (currentPage - 1) * briefingsPerPage;
+            const endIndex = startIndex + briefingsPerPage;
+            const displayedNewsUpdates = filteredNewsUpdates.slice(startIndex, endIndex);
+            
+            // Get unique brands and types for the filter dropdowns
+            const uniqueBrands = ['all', ...new Set(mockBriefingData.map(b => b.brand))].sort();
+            const uniqueTypes = ['all', ...new Set(mockBriefingData.map(b => b.type))].sort();
+            
+            let html = `
+                <div class="space-y-6">
+                    <h2 class="text-3xl font-bold text-white mb-4">Competitor News & Updates</h2>
+                    <p class="text-gray-400">Track any new articles, features, ads, and announced moves from competitors.</p>
+                    
+                    <!-- Filter Controls -->
+                    <div class="flex flex-wrap items-center gap-4 mb-4 p-4 frosted-glass rounded-xl">
+                        <div class="flex-grow">
+                            <label for="date-filter" class="text-sm font-medium text-gray-400 block mb-1">Timeframe</label>
+                            <select id="date-filter" class="w-full p-2 rounded-lg bg-[#1e2025] text-gray-200 border border-[#2d313d]">
+                                <option value="7" ${currentFilters.days === '7' ? "selected" : ""}>Last 7 Days</option>
+                                <option value="30" ${currentFilters.days === '30' ? "selected" : ""}>Last 30 Days</option>
+                                <option value="90" ${currentFilters.days === '90' ? "selected" : ""}>Last 90 Days</option>
+                                <option value="365" ${currentFilters.days === '365' ? "selected" : ""}>Last Year</option>
+                                <option value="all" ${currentFilters.days === 'all' ? "selected" : ""}>All Time</option>
+                            </select>
+                        </div>
+                        <div class="flex-grow">
+                            <label for="brand-filter" class="text-sm font-medium text-gray-400 block mb-1">Brand</label>
+                            <select id="brand-filter" class="w-full p-2 rounded-lg bg-[#1e2025] text-gray-200 border border-[#2d313d]">
+                                ${uniqueBrands.map(brandName => `
+                                    <option value="${brandName}" ${currentFilters.brand === brandName ? "selected" : ""}>${brandName === 'all' ? 'All Brands' : brandName}</option>
+                                `).join('')}
+                            </select>
+                        </div>
+                         <div class="flex-grow">
+                            <label for="type-filter" class="text-sm font-medium text-gray-400 block mb-1">Type</label>
+                            <select id="type-filter" class="w-full p-2 rounded-lg bg-[#1e2025] text-gray-200 border border-[#2d313d]">
+                                ${uniqueTypes.map(type => `
+                                    <option value="${type}" ${currentFilters.type === type ? "selected" : ""}>${type === 'all' ? 'All Types' : type}</option>
+                                `).join('')}
+                            </select>
+                        </div>
+                        <div class="flex-grow">
+                            <label for="sponsored-filter" class="text-sm font-medium text-gray-400 block mb-1">Ad Campaigns</label>
+                            <select id="sponsored-filter" class="w-full p-2 rounded-lg bg-[#1e2025] text-gray-200 border border-[#2d313d]">
+                                <option value="all" ${currentFilters.sponsored === 'all' ? "selected" : ""}>All</option>
+                                <option value="sponsored" ${currentFilters.sponsored === 'sponsored' ? "selected" : ""}>Sponsored Ads Present</option>
+                                <option value="not-sponsored" ${currentFilters.sponsored === 'not-sponsored' ? "selected" : ""}>No Sponsored Ads</option>
+                            </select>
+                        </div>
+                        <div class="flex-grow flex items-end">
+                            <input type="text" id="search-news-update" value="${currentFilters.query || ""}" placeholder="e.g., 'Binance' or 'features'" class="flex-grow p-2 rounded-l-lg bg-[#1e2025] text-gray-200 border border-[#2d313d] focus:outline-none focus:ring-1 focus:ring-brand-green">
+                            <button id="search-news-update-btn" class="p-2 rounded-r-lg bg-brand-green text-black hover:bg-[#00cc4c] transition-colors duration-200" title="Search News/Updates">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="news-update-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${displayedNewsUpdates.map(newsItem => `
+                            <button class="news-update-select-btn w-full text-left p-6 frosted-glass rounded-2xl shadow-lg" 
+                                data-brand="${newsItem.brand}" 
+                                data-date="${newsItem.date}" 
+                                data-region="${newsItem.region}"
+                                data-type="${newsItem.type}"
+                                >
+                                <h3 class="text-xl font-semibold text-brand-green">${newsItem.brand}</h3>
+                                <p class="text-sm text-gray-400 mt-2">${newsItem.title}</p>
+                                <p class="text-xs text-gray-500 mt-1">Type: <span class="font-medium text-gray-300">${newsItem.type}</span></p>
+                                <p class="text-xs text-gray-500">Region: <span class="font-medium text-gray-300">${newsItem.region}</span></p>
+                                <p class="text-xs text-gray-500">Date: ${formatDate(newsItem.date)}</p>
+                            </button>
+                        `).join('')}
+                    </div>
+                    ${displayedNewsUpdates.length === 0 ? `<div class="col-span-full text-center text-gray-500 py-8">No news/updates found matching your criteria.</div>` : ''}
+
+                    <!-- Pagination Controls -->
+                    ${totalPages > 1 ? `
+                        <div class="pagination-container">
+                            <button id="prev-page-btn" class="page-btn" ${currentPage === 1 ? 'disabled' : ''}>Previous</button>
+                            ${Array.from({ length: totalPages }, (_, i) => i + 1).map(page => `
+                                <button class="page-btn page-number-btn ${page === currentPage ? 'active' : ''}" data-page="${page}">${page}</button>
+                            `).join('')}
+                            <button id="next-page-btn" class="page-btn" ${currentPage === totalPages ? 'disabled' : ''}>Next</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            dynamicContent.innerHTML = html;
+            
+            // Re-attach event listeners
+            document.querySelectorAll('.news-update-select-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const brand = button.getAttribute('data-brand');
+                    const date = button.getAttribute('data-date');
+                    const region = button.getAttribute('data-region');
+                    const type = button.getAttribute('data-type'); // Get type
+                    // Find the exact news item using all identifying attributes
+                    const selectedNewsItem = mockBriefingData.find(b => 
+                        b.brand === brand && b.date === date && b.region === region && b.type === type
+                    );
+                    if (selectedNewsItem) {
+                         renderNewsUpdateDetail(selectedNewsItem);
+                         // Trigger update to competitor data based on this news item
+                         updateCompetitorDataFromNewsItem(selectedNewsItem);
+                    }
+                });
+            });
+
+            const dateFilterSelect = document.getElementById('date-filter');
+            const brandFilterSelect = document.getElementById('brand-filter');
+            const sponsoredFilterSelect = document.getElementById('sponsored-filter'); 
+            const searchInput = document.getElementById('search-news-update');
+            const searchButton = document.getElementById('search-news-update-btn');
+            const typeFilterSelect = document.getElementById('type-filter'); 
+            
+            dateFilterSelect.addEventListener('change', applyNewsUpdateFilters);
+            brandFilterSelect.addEventListener('change', applyNewsUpdateFilters);
+            sponsoredFilterSelect.addEventListener('change', applyNewsUpdateFilters); 
+            typeFilterSelect.addEventListener('change', applyNewsUpdateFilters); 
+            
+            searchInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault(); 
+                    applyNewsUpdateFilters();
+                }
+            });
+            searchButton.addEventListener('click', applyNewsUpdateFilters); 
+
+            // Pagination button event listeners
+            document.querySelectorAll('.page-number-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentPage = parseInt(btn.dataset.page);
+                    renderNewsUpdateList();
+                });
+            });
+            const prevPageBtn = document.getElementById('prev-page-btn');
+            if(prevPageBtn) {
+                prevPageBtn.addEventListener('click', () => {
+                    if (currentPage > 1) {
+                        currentPage--;
+                        renderNewsUpdateList();
+                    }
+                });
+            }
+            const nextPageBtn = document.getElementById('next-page-btn');
+            if(nextPageBtn) {
+                nextPageBtn.addEventListener('click', () => {
+                    if (currentPage < totalPages) {
+                        currentPage++;
+                        renderNewsUpdateList();
+                    }
+                });
+            }
+
+            chatInputArea.classList.add('hidden');
+        }
+
+        function renderNewsUpdateDetail(newsItemData) { 
+            // Find the corresponding competitor to get ad info
+            // Prioritize exact match, then global if region specific is not found
+            let targetCompetitor = competitorData.find(c => c.parentBrand === newsItemData.brand && c.region === newsItemData.region);
+            if (!targetCompetitor) {
+                targetCompetitor = competitorData.find(c => c.parentBrand === newsItemData.brand && c.region === 'Global');
+            }
+            
+            // Filter competitive advantages relevant to the news item's year
+            const newsYear = new Date(newsItemData.date).getFullYear();
+            const relevantAdvantages = targetCompetitor ? 
+                (targetCompetitor.competitiveAdvantages || []).filter(adv => adv.year && adv.year <= newsYear) : [];
+
+            // Group relevant advantages by type and year for a more organized display
+            const groupedAdvantages = relevantAdvantages.reduce((acc, advantage) => {
+                const year = advantage.year || 'Ongoing'; 
+                if (!acc[year]) {
+                    acc[year] = {};
+                }
+                if (!acc[year][advantage.type]) {
+                    acc[year][advantage.type] = [];
+                }
+                acc[year][advantage.type].push(advantage);
+                return acc;
+            }, {});
+
+            let advantagesHtml = '';
+            // Sort years in descending order
+            const sortedYears = Object.keys(groupedAdvantages).sort((a, b) => {
+                if (a === 'Ongoing') return 1; 
+                if (b === 'Ongoing') return -1;
+                return parseInt(b) - parseInt(a);
+            });
+
+            const icMarkets = competitorData.find(c => c.name === "IC Markets (Global)"); 
+            const icMarketsPlatformFeatures = icMarkets ? icMarkets.platformFeatures : [];
+            const icMarketsCompetitiveAdvantages = icMarkets ? icMarkets.competitiveAdvantages : [];
+
+
+            sortedYears.forEach(year => {
+                advantagesHtml += `<h5 class="font-bold text-white mt-4">${year === 'Ongoing' ? 'Ongoing Activities' : `Key Activities ${year}`}</h5>`;
+                const types = Object.keys(groupedAdvantages[year]);
+                types.forEach(type => {
+                    let typeTitle = '';
+                    switch (type) {
+                        case 'feature': typeTitle = 'Features Added'; break;
+                        case 'ad': typeTitle = 'Ads Ran / Sponsorships'; break;
+                        case 'service': typeTitle = 'Services Enhanced'; break;
+                        case 'pricing': typeTitle = 'Pricing Updates'; break;
+                        case 'promotion': typeTitle = 'Promotional Campaigns'; break;
+                        case 'marketing': typeTitle = 'Marketing / Branding'; break;
+                        case 'educational': typeTitle = 'Educational Content'; break;
+                        case 'partnership': typeTitle = 'Partnerships'; break;
+                        case 'compliance': typeTitle = 'Regulatory / Compliance'; break;
+                        case 'growth': typeTitle = 'Business Growth'; break;
+                        case 'recognition': typeTitle = 'Awards / Recognition'; break;
+                        case 'company': typeTitle = 'Company News'; break;
+                        case 'platform': typeTitle = 'Platform Updates'; break; 
+                        case 'market-impact': typeTitle = 'Market Impact'; break; 
+                        case 'market-sentiment': typeTitle = 'Market Sentiment'; break; 
+                        case 'user-feedback': typeTitle = 'User Feedback'; break; 
+                        default: typeTitle = 'Other'; break;
+                    }
+                    advantagesHtml += `<p class="text-md text-gray-400 font-semibold mt-2 ml-2">${typeTitle}:</p>`;
+                    advantagesHtml += `<ul class="list-disc list-inside ml-6 text-sm space-y-1">`;
+                    groupedAdvantages[year][type].forEach(adv => {
+                        let colorClass = 'text-gray-300'; 
+                        let comparisonText = '';
+
+                        // Determine color and comparison text
+                        if (adv.type === 'feature' || adv.type === 'platform') {
+                            if (icMarketsPlatformFeatures.includes(adv.text)) {
+                                colorClass = 'text-green-400'; // We have this feature too
+                                comparisonText = '(We also have this)';
+                            } else {
+                                colorClass = 'text-red-400'; // We are lacking this feature
+                                comparisonText = '(IC Markets is lacking)';
+                            }
+                        } else if (adv.type === 'ad' || adv.type === 'marketing' || adv.type === 'promotion') {
+                            const ourAdMatch = icMarketsCompetitiveAdvantages.some(ourAdv => 
+                                ourAdv.type === 'ad' && ourAdv.text.includes(adv.text.split(':')[0]) 
+                            );
+                            if (ourAdMatch) {
+                                colorClass = 'text-green-400'; // We have similar ad efforts
+                                comparisonText = '(Similar to our efforts)';
+                            } else {
+                                colorClass = 'text-yellow-400'; // They are actively advertising in this area, we might be lagging
+                                comparisonText = '(Active competitor campaign)';
+                            }
+                        } else if (adv.type === 'service' || adv.type === 'pricing') {
+                             const ourServiceMatch = icMarketsCompetitiveAdvantages.some(ourAdv => 
+                                ourAdv.type === adv.type && ourAdv.text.includes(adv.text.split('(')[0])
+                            );
+                            if (ourServiceMatch) {
+                                colorClass = 'text-green-400'; // We offer this service/pricing
+                                comparisonText = '(We offer this too)';
+                            } else {
+                                colorClass = 'text-red-400'; // We are lacking this service/pricing
+                                comparisonText = '(IC Markets is lacking)';
+                            }
+                        }
+                        // Other types default to gray-300 or specific colors if needed
+
+                        advantagesHtml += `
+                            <li class="${colorClass}">
+                                ${adv.text} 
+                                ${adv.platform ? `<span class="italic text-gray-500">(${adv.platform})</span> ` : ''}
+                                ${adv.description ? `<span class="text-gray-400 ml-1">${adv.description}</span>` : ''}
+                                ${adv.url ? `<a href="${adv.url}" target="_blank" class="text-blue-400 hover:underline text-sm">(Source)</a>` : ''}
+                                <span class="text-xs italic ml-2">${comparisonText}</span>
+                            </li>
+                        `;
+                    });
+                    advantagesHtml += `</ul>`;
+                });
+            });
+
+
+            let html = `
+                <div class="frosted-glass p-6 rounded-2xl shadow-lg">
+                    <button id="back-to-list-btn" class="flex items-center space-x-2 mb-6 text-gray-400 hover:text-brand-green transition-colors duration-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                        </svg>
+                        <span>Back to all News/Updates</span>
+                    </button>
+                    <h2 class="text-3xl font-bold text-white mb-2">${newsItemData.brand}: ${newsItemData.title}</h2>
+                    <p class="text-sm text-gray-400 mb-2">Type: <span class="font-medium text-brand-green">${newsItemData.type}</span> | Region: <span class="font-medium text-brand-green">${newsItemData.region}</span></p>
+                    <p class="text-sm text-gray-400 mb-6">Date: ${formatDate(newsItemData.date)}</p>
+                    
+                    <!-- Dropdown for brands (to navigate to other brands' LATEST news) -->
+                    <div class="flex justify-end mb-4">
+                        <select id="brand-select-dropdown" class="p-2 rounded-lg bg-[#2d313d] text-gray-200">
+                            ${[...new Set(mockBriefingData.map(b => b.brand))].map(brandName => `
+                                <option value="${brandName}" ${brandName === newsItemData.brand ? 'selected' : ''}>${brandName}</option>
+                            `).join('')}
+                        </select>
+                    </div>
+
+                    <!-- News/Update Details Section -->
+                    <div class="mb-6">
+                        <h3 class="text-xl font-semibold text-brand-green mb-2">Details of this Update</h3>
+                        <p class="space-y-2 text-gray-300">
+                            ${newsItemData.description}
+                        </p>
+                    </div>
+
+                    <!-- Key Activities & Advantages Section (from competitorData, filtered by year) -->
+                    ${relevantAdvantages.length > 0 ? `
+                        <h4 class="text-xl font-bold text-brand-green mt-6">Key Activities & Advantages (Relevant to ${newsItemData.brand} up to ${newsYear})</h4>
+                        <div class="frosted-glass p-4 rounded-lg">
+                            ${advantagesHtml}
+                        </div>
+                    ` : `
+                        <div class="mb-6">
+                            <h4 class="text-xl font-semibold text-brand-green mb-2">Key Activities & Advantages</h4>
+                            <p class="text-gray-300">No specific competitive advantages recorded for this competitor up to ${newsYear} in our database.</p>
+                        </div>
+                    `}
+
+                    <!-- Key Insight Section -->
+                    <div>
+                        <h3 class="text-xl font-semibold text-brand-green mb-2">Key Insight for IC Markets</h3>
+                        <p class="text-gray-300">${newsItemData.insight}</p>
+                    </div>
+                    <!-- Source Citations -->
+                    <div class="text-xs text-gray-500 mt-6">
+                        <strong>Sources for this news item:</strong>
+                        <ul class="list-disc list-inside ml-4">
+                            ${newsItemData.sources.map(s => `<li><a href="${s.url}" target="_blank" class="text-blue-400 hover:underline">${s.name}</a></li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+            dynamicContent.innerHTML = html;
+            
+            document.getElementById('back-to-list-btn').addEventListener('click', () => {
+                renderNewsUpdateList();
+            });
+            
+            // Add event listener to the new dropdown
+            document.getElementById('brand-select-dropdown').addEventListener('change', (e) => {
+                const selectedBrand = e.target.value;
+                // Find the latest news update for the selected brand
+                const latestNews = mockBriefingData.filter(b => b.brand === selectedBrand).sort((a,b) => new Date(b.date) - new Date(a.date))[0];
+                if (latestNews) {
+                    renderNewsUpdateDetail(latestNews);
+                }
+            });
+            chatInputArea.classList.add('hidden');
+        }
+
+        // Function to simulate updating competitor data based on a news item
+        function updateCompetitorDataFromNewsItem(newsItem) {
+            // Construct the full competitor name including region for lookup
+            let competitorName = `${newsItem.brand} (${newsItem.region})`;
+            let existingCompetitor = competitorData.find(c => c.name === competitorName);
+
+            // Fallback to Global if regional specific isn't found for update
+            if (!existingCompetitor) {
+                competitorName = `${newsItem.brand} (Global)`;
+                existingCompetitor = competitorData.find(c => c.name === competitorName);
+            }
+
+            if (existingCompetitor) {
+                
+                // Update recent activity with the latest news item
+                existingCompetitor.recentActivity = {
+                    text: newsItem.title,
+                    url: newsItem.sources[0] ? newsItem.sources[0].url : '#' 
+                };
+
+                // --- Simulate updates to competitive advantages and innovation score based on news item content ---
+                // This is a simplified logic. In a real application, a more sophisticated NLP/AI model
+                // would parse the news item's text and dynamically update relevant fields.
+
+                let innovationChange = 0; // To track changes to innovation score
+                const newsYear = new Date(newsItem.date).getFullYear();
+
+                // Check if this specific competitive advantage (by text and type) already exists for this year
+                const advantageExists = (comp, text, type, year) => {
+                    return comp.competitiveAdvantages.some(adv => 
+                        adv.text === text && adv.type === type && adv.year === year
+                    );
+                };
+
+                // Logic based on newsItem.type
+                switch (newsItem.type) {
+                    case 'Feature Launch':
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'feature', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'feature', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 1; // Significant innovation
+                        }
+                        // Also update platform features if it's a platform-related feature
+                        if (!existingCompetitor.platformFeatures.includes(newsItem.title)) {
+                            existingCompetitor.platformFeatures.push(newsItem.title);
+                        }
+                        break;
+                    case 'Platform Update':
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'platform', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'platform', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 0.7; // Moderate to significant
+                        }
+                        if (!existingCompetitor.platformFeatures.includes(newsItem.title)) {
+                            existingCompetitor.platformFeatures.push(newsItem.title);
+                        }
+                        break;
+                    case 'Educational Content':
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'educational', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'educational', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 0.3; // Incremental innovation
+                        }
+                        if (!existingCompetitor.educationalResources.includes(newsItem.title)) {
+                            existingCompetitor.educationalResources.push(newsItem.title);
+                        }
+                        break;
+                    case 'Sponsorship':
+                    case 'Advertising/Sponsorship': 
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'ad', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'ad', url: newsItem.sources[0].url, year: newsYear, platform: newsItem.platform, description: newsItem.description }); // Pass platform and description
+                            innovationChange += 0.2; // Marketing/branding, less direct innovation
+                        }
+                        break;
+                    case 'Partnership':
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'partnership', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'partnership', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 0.4; // Can lead to innovation
+                        }
+                        break;
+                    case 'Pricing Update':
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'pricing', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'pricing', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 0.5; // Can disrupt market
+                        }
+                        break;
+                    case 'Product Expansion':
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'product', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'product', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 0.8; // Significant product-related innovation
+                        }
+                        // Also update trading instruments if relevant
+                        break;
+                    case 'Regulatory Update':
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'compliance', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'compliance', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 0.1; // Important, but not core product innovation
+                        }
+                        break;
+                    case 'Business Growth':
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'growth', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'growth', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 0.1; 
+                        }
+                        break;
+                    case 'Award/Recognition':
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'recognition', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'recognition', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 0.1; 
+                        }
+                        break;
+                    case 'Promotional Campaign':
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'promotion', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'promotion', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 0.2; 
+                        }
+                        break;
+                    case 'Marketing/Branding':
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'marketing', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'marketing', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 0.2; 
+                        }
+                        break;
+                    case 'Company News':
+                         if (!advantageExists(existingCompetitor, newsItem.title, 'company', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'company', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 0.1; 
+                        }
+                        break;
+                    case 'Market Impact': 
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'market-impact', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'market-impact', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 0.3; 
+                        }
+                        break;
+                    case 'Market Sentiment': 
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'market-sentiment', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'market-sentiment', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 0.1; 
+                        }
+                        break;
+                    case 'User Feedback': 
+                        if (!advantageExists(existingCompetitor, newsItem.title, 'user-feedback', newsYear)) {
+                            existingCompetitor.competitiveAdvantages.unshift({ text: newsItem.title, type: 'user-feedback', url: newsItem.sources[0].url, year: newsYear });
+                            innovationChange += 0.1; 
+                        }
+                        break;
+                    default:
+                        // No specific innovation score change for unhandled types
+                        break;
+                }
+
+                // Update innovation score and rationale based on changes
+                if (innovationChange > 0) {
+                    existingCompetitor.innovationScore = Math.min(5, Math.max(1, Math.round(existingCompetitor.innovationScore + innovationChange)));
+                    existingCompetitor.innovationRationale = `Updated based on recent news: "${newsItem.title}" (${newsItem.type}, ${newsItem.region}). ${existingCompetitor.innovationRationale}`;
+                    // Add the newsItem's sources to innovationSources if relevant
+                    newsItem.sources.forEach(s => {
+                        if (!existingCompetitor.innovationSources.some(is => is.url === s.url)) {
+                            existingCompetitor.innovationSources.push(s);
+                        }
+                    });
+                }
+                
+                // Re-render dashboard if currently active to reflect changes
+                if (document.getElementById('nav-dashboard').classList.contains('active')) {
+                    renderDashboard();
+                }
+            } else {
+                console.log(`Competitor "${competitorName}" not found in current data for update. Consider adding it.`);
+            }
+        }
+
+
+        function applyDashboardFilters() {
+            // Get all filter values
+            currentDashboardFilters.region = document.getElementById('region-filter').value;
+            currentDashboardFilters.tradingInstruments = document.getElementById('trading-instruments-filter').value;
+            currentDashboardFilters.feeStructure = document.getElementById('fee-structure-filter').value;
+            currentDashboardFilters.platformFeatures = document.getElementById('platform-features-filter').value;
+            currentDashboardFilters.marketShare = document.getElementById('market-share-filter').value;
+            currentDashboardFilters.innovationScore = document.getElementById('innovation-score-filter').value;
+            currentDashboardFilters.searchQuery = document.getElementById('search-dashboard').value.toLowerCase();
+
+            renderDashboard();
+        }
+
+        function sortData(column) {
+            if (currentSort.column === column) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.column = column;
+                currentSort.direction = 'asc';
+            }
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            let filteredData = [...competitorData]; // Create a copy to sort/filter without altering original
+
+            // Find IC Markets data for comparison and remove from main table
+            const icMarketsData = filteredData.find(c => c.name === "IC Markets (Global)"); 
+            filteredData = filteredData.filter(c => c.name !== "IC Markets (Global)"); 
+
+
+            // Apply filters to the remaining competitors
+            if (currentDashboardFilters.region !== 'all') {
+                filteredData = filteredData.filter(c => c.region.includes(currentDashboardFilters.region));
+            }
+            if (currentDashboardFilters.tradingInstruments !== 'all') {
+                filteredData = filteredData.filter(c => c.tradingInstruments.includes(currentDashboardFilters.tradingInstruments));
+            }
+            if (currentDashboardFilters.feeStructure !== 'all') {
+                filteredData = filteredData.filter(c => c.feeStructure.includes(currentDashboardFilters.feeStructure));
+            }
+            if (currentDashboardFilters.platformFeatures !== 'all') {
+                filteredData = filteredData.filter(c => c.platformFeatures.includes(currentDashboardFilters.platformFeatures));
+            }
+            if (currentDashboardFilters.marketShare !== 'all') {
+                const shareValue = 10; // Threshold for <10% and >10%
+                if (currentDashboardFilters.marketShare === '<10') {
+                    filteredData = filteredData.filter(c => c.marketShare < shareValue);
+                } else if (currentDashboardFilters.marketShare === '>10') {
+                    filteredData = filteredData.filter(c => c.marketShare > shareValue);
+                }
+            }
+            if (currentDashboardFilters.innovationScore !== 'all') {
+                const scoreValue = parseInt(currentDashboardFilters.innovationScore.replace('+', ''));
+                filteredData = filteredData.filter(c => c.innovationScore >= scoreValue);
+            }
+            if (currentDashboardFilters.searchQuery) {
+                const query = currentDashboardFilters.searchQuery;
+                filteredData = filteredData.filter(c =>
+                    c.name.toLowerCase().includes(query) ||
+                    c.recentActivity.text.toLowerCase().includes(query) ||
+                    (c.tradingInstruments || []).some(inst => inst.toLowerCase().includes(query)) || 
+                    c.feeStructure.toLowerCase().includes(query) ||
+                    (c.platformFeatures || []).some(feat => feat.toLowerCase().includes(query)) || 
+                    (c.regulatoryLicenses || []).some(lic => lic.toLowerCase().includes(query)) || 
+                    (c.strengths || []).some(s => s.toLowerCase().includes(query)) || 
+                    (c.weaknesses || []).some(w => w.toLowerCase().includes(query)) || 
+                    (c.opportunities || []).some(o => o.toLowerCase().includes(query)) || 
+                    (c.threats || []).some(t => t.toLowerCase().includes(query)) || 
+                    (c.competitiveAdvantages && c.competitiveAdvantages.some(adv => adv.text.toLowerCase().includes(query))) 
+                );
+            }
+
+            // Apply sorting
+            if (currentSort.column) {
+                filteredData.sort((a, b) => {
+                    let valA = a[currentSort.column];
+                    let valB = b[currentSort.column];
+
+                    if (currentSort.column === 'name') { // Special sort for name (string)
+                        return currentSort.direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                    } else if (typeof valA === 'string') { // Generic string sort
+                        return currentSort.direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                    } else { // Assume number for now (marketShare, innovationScore)
+                        return currentSort.direction === 'asc' ? valA - valB : valB - a[currentSort.column];
+                    }
+                });
+            }
+
+            // Get unique values for dropdowns (ensure these match the updated data structure)
+            const allCompetitorsForFilters = [...competitorData]; // Use original data for filter options
+            const uniqueRegions = ['all', ...new Set(allCompetitorsForFilters.map(c => c.region))].sort(); 
+            const uniqueInstruments = ['all', ...new Set(allCompetitorsForFilters.flatMap(c => c.tradingInstruments))].sort();
+            const uniqueFeeStructures = ['all', ...new Set(allCompetitorsForFilters.map(c => c.feeStructure))].sort();
+            const uniquePlatformFeatures = ['all', ...new Set(allCompetitorsForFilters.flatMap(c => c.platformFeatures))].sort();
+
+
+            let html = `
+                <div class="frosted-glass p-6 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-white mb-6">Competitor Analysis Dashboard</h2>
+                    
+                    <!-- Filter Controls -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6 p-4 bg-[#1e2025] rounded-xl border border-[#2d313d]">
+                        <div>
+                            <label for="region-filter" class="text-sm font-medium text-gray-400 block mb-1">Region</label>
+                            <select id="region-filter" class="w-full p-2 rounded-lg bg-[#111217] text-gray-200 border border-[#2d313d]">
+                                ${uniqueRegions.map(region => `
+                                    <option value="${region}" ${currentDashboardFilters.region === region ? "selected" : ""}>${region === 'all' ? 'All Regions' : region}</option>
+                                `).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="trading-instruments-filter" class="text-sm font-medium text-gray-400 block mb-1">Instruments</label>
+                            <select id="trading-instruments-filter" class="w-full p-2 rounded-lg bg-[#111217] text-gray-200 border border-[#2d313d]">
+                                ${uniqueInstruments.map(instrument => `
+                                    <option value="${instrument}" ${currentDashboardFilters.tradingInstruments === instrument ? "selected" : ""}>${instrument === 'all' ? 'All Instruments' : instrument}</option>
+                                `).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="fee-structure-filter" class="text-sm font-medium text-gray-400 block mb-1">Fee Structure</label>
+                            <select id="fee-structure-filter" class="w-full p-2 rounded-lg bg-[#111217] text-gray-200 border border-[#2d313d]">
+                                ${uniqueFeeStructures.map(fee => `
+                                    <option value="${fee}" ${currentDashboardFilters.feeStructure === fee ? "selected" : ""}>${fee === 'all' ? 'All Fee Structures' : fee}</option>
+                                `).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="platform-features-filter" class="text-sm font-medium text-gray-400 block mb-1">Platform Features</label>
+                            <select id="platform-features-filter" class="w-full p-2 rounded-lg bg-[#111217] text-gray-200 border border-[#2d313d]">
+                                ${uniquePlatformFeatures.map(feature => `
+                                    <option value="${feature}" ${currentDashboardFilters.platformFeatures === feature ? "selected" : ""}>${feature === 'all' ? 'All Features' : feature}</option>
+                                `).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="market-share-filter" class="text-sm font-medium text-gray-400 block mb-1">Market Share</label>
+                            <select id="market-share-filter" class="w-full p-2 rounded-lg bg-[#111217] text-gray-200 border border-[#2d313d]">
+                                <option value="all" ${currentDashboardFilters.marketShare === "all" ? "selected" : ""}>All</option>
+                                <option value=">10" ${currentDashboardFilters.marketShare === ">10" ? "selected" : ""}>&gt; 10%</option>
+                                <option value="<10" ${currentDashboardFilters.marketShare === "<10" ? "selected" : ""}>&lt; 10%</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="innovation-score-filter" class="text-sm font-medium text-gray-400 block mb-1">Innovation Score</label>
+                            <select id="innovation-score-filter" class="w-full p-2 rounded-lg bg-[#111217] text-gray-200 border border-[#2d313d]">
+                                <option value="all" ${currentDashboardFilters.innovationScore === "all" ? "selected" : ""}>All</option>
+                                <option value="3+" ${currentDashboardFilters.innovationScore === "3+" ? "selected" : ""}>3+</option>
+                                <option value="4+" ${currentDashboardFilters.innovationScore === "4+" ? "selected" : ""}>4+</option>
+                                <option value="5" ${currentDashboardFilters.innovationScore === "5" ? "selected" : ""}>5</option>
+                            </select>
+                        </div>
+                        <div class="col-span-full flex items-end">
+                            <input type="text" id="search-dashboard" value="${currentDashboardFilters.searchQuery}" placeholder="e.g., 'copy trading' or 'ASIC'" class="flex-grow p-2 rounded-l-lg bg-[#111217] text-gray-200 border border-[#2d313d] focus:outline-none focus:ring-1 focus:ring-brand-green">
+                            <button id="search-dashboard-btn" class="p-2 rounded-r-lg bg-brand-green text-black hover:bg-[#00cc4c] transition-colors duration-200" title="Search Dashboard">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto rounded-lg border border-[#2d313d]">
+                        <table class="min-w-full dashboard-table">
+                            <thead>
+                                <tr class="bg-[#2d313d] text-white">
+                                    <th class="py-3 px-4 text-left cursor-pointer" data-sort="name">
+                                        Competitor
+                                        ${currentSort.column === 'name' ? 
+                                            (currentSort.direction === 'asc' ? '<svg class="sort-icon inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" /></svg>' : '<svg class="sort-icon inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>')
+                                            : '<svg class="sort-icon inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9" /></svg>'}
+                                    </th>
+                                    <th class="py-3 px-4 text-left cursor-pointer" data-sort="marketShare">
+                                        Market Share
+                                        ${currentSort.column === 'marketShare' ? 
+                                            (currentSort.direction === 'asc' ? '<svg class="sort-icon inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" /></svg>' : '<svg class="sort-icon inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>')
+                                            : '<svg class="sort-icon inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9" /></svg>'}
+                                    </th>
+                                    <th class="py-3 px-4 text-left">Key Differences</th>
+                                    <th class="py-3 px-4 text-left">Region</th>
+                                    <th class="py-3 px-4 text-left cursor-pointer" data-sort="innovationScore">
+                                        Innovation Score
+                                        <span class="tooltip">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 inline-block text-gray-500 hover:text-white ml-1">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l-3 3m0 0l-3-3m3 3V3m3 8.25l3 3m0 0l3-3m-3 3V3" />
+                                            </svg>
+                                            <span class="tooltiptext">
+                                                <strong>Innovation Score (1-5 stars):</strong>
+                                                <ul class="list-disc list-inside ml-2">
+                                                    <li>New Features (0-2 pts)</li>
+                                                    <li>Emerging Tech Adoption (0-1 pt)</li>
+                                                    <li>Market Disruption (0-1 pt)</li>
+                                                    <li>UX/Efficiency Impact (0-1 pt)</li>
+                                                    <li>Industry Recognition (0-1 pt)</li>
+                                                </ul>
+                                                Higher scores indicate more significant innovation.
+                                            </span>
+                                        </span>
+                                    </th>
+                                    <th class="py-3 px-4 text-left">Recent Activity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${filteredData.map(c => `
+                                    <tr class="competitor-row hover:bg-[#1e2025] transition-colors duration-150 border-b border-[#2d313d] last:border-b-0 cursor-pointer" data-competitor-name="${c.name}">
+                                        <td class="py-4 px-4 font-bold text-brand-green">${c.name}</td>
+                                        <td class="py-4 px-4">
+                                            <div class="relative pt-1">
+                                                <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-[#2d313d]">
+                                                    <div style="width: ${c.marketShare}%;" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-brand-green rounded-full"></div>
+                                                </div>
+                                                <span class="text-xs font-semibold inline-block text-brand-green">${c.marketShare}%</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            ${c.competitiveAdvantages && c.competitiveAdvantages.length > 0 ? 
+                                                `<span class="text-sm text-orange-400">${c.competitiveAdvantages[0].text}</span>` 
+                                                : `N/A`}
+                                        </td>
+                                        <td class="py-4 px-4">${c.region}</td>
+                                        <td class="py-4 px-4 innovation-score-cell" data-competitor-name="${c.name}" style="cursor: pointer;">
+                                            ${'⭐'.repeat(c.innovationScore)} 
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 inline-block text-gray-500 hover:text-white ml-1">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l-3 3m0 0l-3-3m3 3V3m3 8.25l3 3m0 0l3-3m-3 3V3" />
+                                            </svg>
+                                        </td>
+                                        <td class="py-4 px-4"><a href="${c.recentActivity.url}" target="_blank" class="text-brand-green hover:underline">${c.recentActivity.text}</a></td>
+                                    </tr>
+                                `).join('')}
+                                ${filteredData.length === 0 ? `<tr><td colspan="6" class="text-center text-gray-500 py-8">No competitors found matching your criteria.</td></tr>` : ''}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            dynamicContent.innerHTML = html;
+
+            // Re-attach event listeners to filter controls
+            document.getElementById('region-filter').addEventListener('change', applyDashboardFilters);
+            document.getElementById('trading-instruments-filter').addEventListener('change', applyDashboardFilters);
+            document.getElementById('fee-structure-filter').addEventListener('change', applyDashboardFilters);
+            document.getElementById('platform-features-filter').addEventListener('change', applyDashboardFilters);
+            document.getElementById('market-share-filter').addEventListener('change', applyDashboardFilters);
+            document.getElementById('innovation-score-filter').addEventListener('change', applyDashboardFilters);
+            
+            // Search input and button for dashboard
+            const searchDashboardInput = document.getElementById('search-dashboard');
+            const searchDashboardBtn = document.getElementById('search-dashboard-btn');
+            searchDashboardInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyDashboardFilters();
+                }
+            });
+            searchDashboardBtn.addEventListener('click', applyDashboardFilters);
+
+
+            // Add event listeners for sorting
+            document.querySelectorAll('.dashboard-table th[data-sort]').forEach(header => {
+                header.addEventListener('click', (e) => {
+                    sortData(e.currentTarget.dataset.sort);
+                });
+            });
+
+            // Add event listeners for competitor row clicks (to open detail modal)
+            document.querySelectorAll('.competitor-row').forEach(row => {
+                row.addEventListener('click', (e) => {
+                    const competitorName = e.currentTarget.dataset.competitorName;
+                    const selectedCompetitor = competitorData.find(c => c.name === competitorName);
+                    if (selectedCompetitor) {
+                        renderCompetitorDetailModal(selectedCompetitor);
+                    }
+                });
+            });
+
+            // Add event listeners for innovation score cells
+            document.querySelectorAll('.innovation-score-cell').forEach(cell => {
+                cell.addEventListener('click', (e) => {
+                    e.stopPropagation(); // Prevent row click from firing
+                    const competitorName = e.currentTarget.dataset.competitorName;
+                    const selectedCompetitor = competitorData.find(c => c.name === competitorName);
+                    if (selectedCompetitor) {
+                        renderInnovationScoreModal(selectedCompetitor);
+                    }
+                });
+            });
+
+            chatInputArea.classList.add('hidden');
+        }
+        
+        // Function to render the competitor detail modal
+        function renderCompetitorDetailModal(competitor) {
+            document.getElementById('competitor-detail-title').textContent = competitor.name;
+            const detailContent = document.getElementById('competitor-detail-content');
+            
+            // Get IC Markets' platform features and competitive advantages for comparison
+            const icMarkets = competitorData.find(c => c.name === "IC Markets (Global)"); 
+            const icMarketsPlatformFeatures = icMarkets ? icMarkets.platformFeatures : [];
+            const icMarketsCompetitiveAdvantages = icMarkets ? icMarkets.competitiveAdvantages : [];
+
+            // Group competitive advantages by type and year for a more organized display
+            const groupedAdvantages = competitor.competitiveAdvantages.reduce((acc, advantage) => {
+                const year = advantage.year || 'Ongoing'; // Group by year or 'Ongoing'
+                if (!acc[year]) {
+                    acc[year] = {};
+                }
+                if (!acc[year][advantage.type]) {
+                    acc[year][advantage.type] = [];
+                }
+                acc[year][advantage.type].push(advantage);
+                return acc;
+            }, {});
+
+            let advantagesHtml = '';
+            // Sort years in descending order
+            const sortedYears = Object.keys(groupedAdvantages).sort((a, b) => {
+                if (a === 'Ongoing') return 1; // 'Ongoing' always last
+                if (b === 'Ongoing') return -1;
+                return parseInt(b) - parseInt(a);
+            });
+
+            sortedYears.forEach(year => {
+                advantagesHtml += `<h5 class="font-bold text-white mt-4">${year === 'Ongoing' ? 'Ongoing Activities' : `Key Activities ${year}`}</h5>`;
+                const types = Object.keys(groupedAdvantages[year]);
+                types.forEach(type => {
+                    let typeTitle = '';
+                    switch (type) {
+                        case 'feature': typeTitle = 'Features Added'; break;
+                        case 'ad': typeTitle = 'Ads Ran / Sponsorships'; break;
+                        case 'service': typeTitle = 'Services Enhanced'; break;
+                        case 'pricing': typeTitle = 'Pricing Updates'; break;
+                        case 'promotion': typeTitle = 'Promotional Campaigns'; break;
+                        case 'marketing': typeTitle = 'Marketing / Branding'; break;
+                        case 'educational': typeTitle = 'Educational Content'; break;
+                        case 'partnership': typeTitle = 'Partnerships'; break;
+                        case 'compliance': typeTitle = 'Regulatory / Compliance'; break;
+                        case 'growth': typeTitle = 'Business Growth'; break;
+                        case 'recognition': typeTitle = 'Awards / Recognition'; break;
+                        case 'company': typeTitle = 'Company News'; break;
+                        case 'platform': typeTitle = 'Platform Updates'; break; 
+                        case 'market-impact': typeTitle = 'Market Impact'; break; 
+                        case 'market-sentiment': typeTitle = 'Market Sentiment'; break; 
+                        case 'user-feedback': typeTitle = 'User Feedback'; break; 
+                        default: typeTitle = 'Other'; break;
+                    }
+                    advantagesHtml += `<p class="text-md text-gray-400 font-semibold mt-2 ml-2">${typeTitle}:</p>`;
+                    advantagesHtml += `<ul class="list-disc list-inside ml-6 text-sm space-y-1">`;
+                    groupedAdvantages[year][type].forEach(adv => {
+                        let colorClass = 'text-gray-300'; 
+                        let comparisonText = '';
+
+                        // Determine color and comparison text
+                        if (adv.type === 'feature' || adv.type === 'platform') {
+                            if (icMarketsPlatformFeatures.includes(adv.text)) {
+                                colorClass = 'text-green-400'; // We have this feature too
+                                comparisonText = '(We also have this)';
+                            } else {
+                                colorClass = 'text-red-400'; // We are lacking this feature
+                                comparisonText = '(IC Markets is lacking)';
+                            }
+                        } else if (adv.type === 'ad' || adv.type === 'marketing' || adv.type === 'promotion') {
+                            const ourAdMatch = icMarketsCompetitiveAdvantages.some(ourAdv => 
+                                ourAdv.type === 'ad' && ourAdv.text.includes(adv.text.split(':')[0]) 
+                            );
+                            if (ourAdMatch) {
+                                colorClass = 'text-green-400'; // We have similar ad efforts
+                                comparisonText = '(Similar to our efforts)';
+                            } else {
+                                colorClass = 'text-yellow-400'; // They are actively advertising in this area, we might be lagging
+                                comparisonText = '(Active competitor campaign)';
+                            }
+                        } else if (adv.type === 'service' || adv.type === 'pricing') {
+                             const ourServiceMatch = icMarketsCompetitiveAdvantages.some(ourAdv => 
+                                ourAdv.type === adv.type && ourAdv.text.includes(adv.text.split('(')[0])
+                            );
+                            if (ourServiceMatch) {
+                                colorClass = 'text-green-400'; // We offer this service/pricing
+                                comparisonText = '(We offer this too)';
+                            } else {
+                                colorClass = 'text-red-400'; // We are lacking this service/pricing
+                                comparisonText = '(IC Markets is lacking)';
+                            }
+                        }
+                        // Other types default to gray-300 or specific colors if needed
+
+                        advantagesHtml += `
+                            <li class="${colorClass}">
+                                ${adv.text} 
+                                ${adv.platform ? `<span class="italic text-gray-500">(${adv.platform})</span> ` : ''}
+                                ${adv.description ? `<span class="text-gray-400 ml-1">${adv.description}</span>` : ''}
+                                ${adv.url ? `<a href="${adv.url}" target="_blank" class="text-blue-400 hover:underline text-sm">(Source)</a>` : ''}
+                                <span class="text-xs italic ml-2">${comparisonText}</span>
+                            </li>
+                        `;
+                    });
+                    advantagesHtml += `</ul>`;
+                });
+            });
+
+
+            detailContent.innerHTML = `
+                <div class="space-y-4 text-gray-300">
+                    <p class="text-md italic text-gray-400 mb-4">${competitor.description}</p>
+                    
+                    <h4 class="text-lg font-bold text-white mt-4">Core Profile</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                        <p><strong>Market Share:</strong> <span class="text-brand-green font-semibold">${competitor.marketShare}%</span></p>
+                        <p><strong>Region:</strong> ${competitor.region}</p>
+                        <p><strong>Innovation Score:</strong> ${'⭐'.repeat(competitor.innovationScore)}</p>
+                        <p><strong>Key Differentiator:</strong> ${competitor.keyDifferentiator}</p>
+                        <p class="col-span-full"><strong>Recent Activity:</strong> <a href="${competitor.recentActivity.url}" target="_blank" class="text-brand-green hover:underline">${competitor.recentActivity.text}</a></p>
+                    </div>
+
+                    ${(competitor.competitiveAdvantages || []).length > 0 ? `
+                        <h4 class="text-xl font-bold text-brand-green mt-6">Key Activities & Advantages</h4>
+                        <div class="frosted-glass p-4 rounded-lg">
+                            ${advantagesHtml}
+                        </div>
+                    ` : `
+                        <div class="mb-6">
+                            <h4 class="text-xl font-semibold text-brand-green mb-2">Key Activities & Advantages</h4>
+                            <p class="text-gray-300">No specific competitive advantages recorded for this competitor in our database.</p>
+                        </div>
+                    `}
+
+                    <h4 class="text-lg font-bold text-white mt-6">Trading Aspects</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                        <p><strong>Instruments:</strong> ${competitor.tradingInstruments.join(', ')}</p>
+                        <p><strong>Fee Structure:</strong> ${competitor.feeStructure}</p>
+                        <p class="col-span-full"><strong>Platform Features:</strong></p>
+                        <ul class="list-disc list-inside ml-4 col-span-full">
+                            ${(competitor.platformFeatures || []).map(feat => {
+                                const hasFeature = icMarketsPlatformFeatures.includes(feat);
+                                let colorClass = 'text-gray-300'; 
+                                
+                                const isExcelFeature = (competitor.competitiveAdvantages || []).some(adv => adv.text.includes(feat) && adv.type === 'strength'); 
+
+                                if (hasFeature) {
+                                    if (isExcelFeature) { 
+                                        colorClass = 'text-orange-400'; // They excel in this, we also have it
+                                    } else { 
+                                        colorClass = 'text-green-400'; // We have this feature too
+                                    }
+                                } else { 
+                                    colorClass = 'text-red-400'; // We are lacking this feature
+                                }
+                                return `<li class="${colorClass}">${feat} ${hasFeature ? '' : '(IC Markets is lacking)'}</li>`;
+                            }).join('')}
+                        </ul>
+                    </div>
+
+                    <h4 class="text-lg font-bold text-white mt-6">Operational Details</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                        <p><strong>Regulatory Licenses:</strong> ${(competitor.regulatoryLicenses || []).join(', ')}</p>
+                        <p><strong>Customer Support:</strong> ${(competitor.customerSupportChannels || []).join(', ')}</p>
+                        <p class="col-span-full"><strong>Educational Resources:</strong> ${(competitor.educationalResources || []).join(', ')}</p>
+                    </div>
+                    
+                    <h4 class="text-xl font-bold text-brand-green mt-6">IC Markets Comparison</h4>
+                    <p class="text-gray-300">${competitor.comparisonToICMarkets}</p>
+
+                    <h4 class="text-xl font-bold text-brand-green mt-6">SWOT Analysis</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="frosted-glass p-4 rounded-lg">
+                            <h5 class="font-bold text-green-400">Strengths 💪</h5>
+                            <ul class="list-disc list-inside ml-4 text-sm">
+                                ${(competitor.strengths || []).map(s => `<li>${s}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="frosted-glass p-4 rounded-lg">
+                            <h5 class="font-bold text-red-400">Weaknesses 📉</h5>
+                            <ul class="list-disc list-inside ml-4 text-sm">
+                                ${(competitor.weaknesses || []).map(w => `<li>${w}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="frosted-glass p-4 rounded-lg">
+                            <h5 class="font-bold text-blue-400">Opportunities ✨</h5>
+                            <ul class="list-disc list-inside ml-4 text-sm">
+                                ${(competitor.opportunities || []).map(o => `<li>${o}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="frosted-glass p-4 rounded-lg">
+                            <h5 class="font-bold text-yellow-400">Threats ⚠️</h5>
+                            <ul class="list-disc list-inside ml-4 text-sm">
+                                ${(competitor.threats || []).map(t => `<li>${t}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Source Citations for overall competitor data -->
+                    <div class="text-xs text-gray-500 mt-6">
+                        <strong>Sources:</strong>
+                        <ul class="list-disc list-inside ml-4">
+                            ${(competitor.sources || []).map(s => `<li><a href="${s.url}" target="_blank" class="text-blue-400 hover:underline">${s.name}</a></li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+            competitorDetailModal.classList.remove('hidden');
+        }
+
+        closeCompetitorDetailModalBtn.addEventListener('click', () => {
+            competitorDetailModal.classList.add('hidden');
+        });
+
+        // Function to render the innovation score modal
+        function renderInnovationScoreModal(competitor) {
+            document.getElementById('innovation-modal-title').textContent = `${competitor.name} Innovation Score`;
+            const innovationContent = document.getElementById('innovation-modal-content');
+
+            innovationContent.innerHTML = `
+                <p class="text-center text-5xl mb-4">${'⭐'.repeat(competitor.innovationScore)}</p>
+                <p class="text-lg text-white font-semibold mb-2">Scoring Rationale for ${competitor.name}:</p>
+                <p class="text-gray-300 mb-4">${competitor.innovationRationale}</p>
+                <div class="text-xs text-gray-500 mt-4">
+                    <strong>Sources for this assessment:</strong>
+                    <ul class="list-disc list-inside ml-4">
+                        ${(competitor.innovationSources || []).map(s => `<li><a href="${s.url}" target="_blank" class="text-blue-400 hover:underline">${s.name}</a></li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            innovationScoreModal.classList.remove('hidden');
+        }
+
+        closeInnovationModalBtn.addEventListener('click', () => {
+            innovationScoreModal.classList.add('hidden');
+        });
+
+
+        function renderChatHistory() {
+            dynamicContent.innerHTML = ''; // Clear previous content
+            const chatLog = document.createElement('div');
+            chatLog.id = 'chat-log';
+            chatLog.className = 'space-y-4 overflow-y-auto no-scrollbar flex flex-col';
+            dynamicContent.appendChild(chatLog);
+
+            chatHistory.forEach(message => {
+                const messageEl = document.createElement('div');
+                messageEl.className = `flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`;
+                const bubble = document.createElement('div');
+                bubble.className = `max-w-md p-4 rounded-2xl shadow-lg chat-message-bubble ${message.role === 'user' ? 'user rounded-br-none' : 'bot rounded-bl-none'}`;
+                bubble.innerText = message.text;
+                messageEl.appendChild(bubble);
+                chatLog.appendChild(messageEl);
+            });
+            // Auto-scroll to the bottom
+            chatLog.scrollTop = chatLog.scrollHeight;
+        }
+
+        function renderChat(mode) {
+            let modeText = mode === 'confluence-ai' ? 'Confluence + AI Mode' : 'Ask AI Mode';
+            const welcomeHtml = `
+                <div id="chat-welcome-message" class="frosted-glass p-6 rounded-2xl shadow-lg flex-grow flex flex-col items-center justify-center text-center">
+                    <h2 class="text-3xl font-bold text-white mb-4">Welcome to the AI Assistant</h2>
+                    <p class="text-gray-400">You are currently in <span class="font-bold text-brand-green">${modeText}</span>.</p>
+                </div>
+            `;
+            
+            // If chat history is not just the welcome message, render the history
+            if (chatHistory.length > 1) {
+                renderChatHistory();
+            } else {
+                dynamicContent.innerHTML = welcomeHtml;
+            }
+
+            chatInputArea.classList.remove('hidden');
+            updateChatInputPlaceholder(mode);
+        }
+
+        function updateChatInputPlaceholder(mode) {
+            if (mode === 'confluence-ai') {
+                userInput.placeholder = "Ask about Confluence content or general questions...";
+            } else {
+                userInput.placeholder = "Ask me anything...";
+            }
+        }
+
+        // Set up event listeners for navigation buttons
+        navItems.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // Remove active class from all nav items
+                navItems.forEach(nav => nav.classList.remove('active'));
+                // Add active class to the clicked item
+                e.currentTarget.classList.add('active');
+
+                const view = e.currentTarget.dataset.view;
+                if (view === 'news-updates') { 
+                    currentPage = 1; 
+                    renderNewsUpdateList(); 
+                } else if (view === 'dashboard') {
+                    renderDashboard();
+                } else if (view === 'chat') {
+                    const currentMode = confluenceAIToggle.checked ? 'confluence-ai' : 'ask-ai';
+                    renderChat(currentMode);
+                } else {
+                    dynamicContent.innerHTML = `<h2 class="text-2xl text-center text-gray-500 pt-12">Content for '${e.currentTarget.textContent.trim()}' would be displayed here.</h2>`;
+                    chatInputArea.classList.add('hidden');
+                }
+            });
+        });
+        
+        // Chat form submission logic
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const message = userInput.value.trim();
+            if (message) {
+                // Add user message to history
+                chatHistory.push({ role: 'user', text: message });
+                // Clear welcome message if it's there
+                const welcomeMessage = document.getElementById('chat-welcome-message');
+                if (welcomeMessage) {
+                    welcomeMessage.remove();
+                }
+
+                // Show loading state
+                sendButton.disabled = true;
+                sendIcon.classList.add('hidden');
+                loadingSpinner.classList.remove('hidden');
+
+                // Render history to show the user message
+                renderChatHistory();
+
+                // Simulate AI response
+                setTimeout(() => {
+                    const botResponse = `Thank you for your message: "${message}". I'm working on a response for you now. The current mode is ${confluenceAIToggle.checked ? 'Confluence + AI' : 'Ask AI'}.`;
+                    chatHistory.push({ role: 'bot', text: botResponse });
+                    renderChatHistory();
+                    
+                    // Reset loading state
+                    sendButton.disabled = false;
+                    sendIcon.classList.remove('hidden');
+                    loadingSpinner.classList.add('hidden');
+                    
+                    userInput.value = '';
+                }, 1500);
+            }
+        });
+
+        // Confluence AI toggle logic
+        confluenceAIToggle.addEventListener('change', (e) => {
+            const currentMode = e.target.checked ? 'confluence-ai' : 'ask-ai';
+            const navAiAssistantBtn = document.getElementById('nav-ai-assistant');
+            if (navAiAssistantBtn.classList.contains('active')) {
+                renderChat(currentMode);
+            }
+        });
+
+        // Sidebar toggle logic
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            toggleIconOpen.classList.toggle('hidden');
+            toggleIconClosed.classList.toggle('hidden');
+        });
+
+        // Event listeners for footer buttons
+        exportBriefingBtn.addEventListener('click', () => {
+            const alertMessage = "Exporting the current briefing to a document... (This is a prototype)";
+            const modalDiv = document.createElement('div');
+            modalDiv.className = 'modal';
+            modalDiv.innerHTML = `
+                <div class="modal-content text-center">
+                    <h3 class="text-xl font-bold text-white mb-4">Exporting</h3>
+                    <p class="text-gray-300 mb-6">${alertMessage}</p>
+                    <button class="bg-brand-green text-black font-semibold py-2 px-6 rounded-full hover:bg-brand-green transition-colors duration-200" onclick="document.body.removeChild(this.closest('.modal'))">Close</button>
+                </div>
+            `;
+            document.body.appendChild(modalDiv);
+        });
+
+        sendToTeamsBtn.addEventListener('click', () => {
+            const alertMessage = "Briefing successfully sent to your Teams channel! (This is a prototype)";
+            const modalDiv = document.createElement('div');
+            modalDiv.className = 'modal';
+            modalDiv.innerHTML = `
+                <div class="modal-content text-center">
+                    <h3 class="text-xl font-bold text-white mb-4">Message Sent</h3>
+                    <p class="text-gray-300 mb-6">${alertMessage}</p>
+                    <button class="bg-brand-green text-black font-semibold py-2 px-6 rounded-full hover:bg-brand-green transition-colors duration-200" onclick="document.body.removeChild(this.closest('.modal'))">Close</button>
+                </div>
+            `;
+            document.body.appendChild(modalDiv);
+        });
+        
+        // Initial state
+        window.onload = () => {
+            document.getElementById('nav-news-updates').click(); 
+            updateNotificationBadge();
+        }
+    </script>
+</body>
+</html>
